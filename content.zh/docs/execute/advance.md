@@ -5,29 +5,35 @@ weight: 4
 
 # 高级执行器
 
-高级执行器提供了单表CRUD功能，所有创建执行器的方法都具有一个泛型`E`，泛型必须是实体，且不能是[预定义实体](../../entity/tuple)。
+高级执行器提供了单表 CRUD 功能。
 
-## Find
+所有创建执行器的方法都具有一个泛型 `E`，泛型必须是实体，且不能是[预定义实体](../../entity/tuple)，**泛型不合法时将触发 panic**。
 
-`Find`执行器通过方法`orm.DB.Find[E]`创建，用于查询多行记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+## 执行器
 
-| 方法                              | 描述                                                                |
-|-----------------------------------|---------------------------------------------------------------------|
-| `Select(...string)`               | 查询的表字段，默认为所有字段。                                      |
-| `OnDemand(*orm.Demand)`           | 按需指定查询的表字段，详见[[按需字段]](#按需字段)。                 |
-| `Cond(func(c *orm.Cond))`         | 条件处理函数，使用参数`c`拼接条件，详见[[查询条件]](../condition)。 |
-| `OrderBy(func(o *orm.OrderBy))`   | 排序处理函数，使用参数`o`拼接排序规则。                             |
-| `Page(offset int, rowCount int) ` | 分页，需配置[分页模式](../../db_instance/config/#分页模式)。        |
-| `IncludeDeleted()`                | 包含软删除的数据（启用软删除模式时使用）。                          |
-| `LastClause(string)`              | SQL末尾的子句，例如`FOR UPDATE`。                                   |
-| `Do() ([]*E, error)`              | 执行并返回实体。                                                    |
+### Find
+
+`Find` 执行器通过方法 `orm.DB.Find[E]` 创建，用于查询多行记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+
+| 方法                              | 描述                                                         |
+|-----------------------------------|--------------------------------------------------------------|
+| `Select(...string)`               | 查询的表字段，默认为所有字段。                               |
+| `OnDemand(*orm.Demand)`           | 按需指定查询的表字段，详见[按需字段](#按需字段)。            |
+| `Cond(func(c *orm.Cond))`         | 条件处理函数，详见[查询条件](#查询条件)。                    |
+| `OrderBy(func(o *orm.OrderBy))`   | 排序处理函数，详见[排序](#排序)。                            |
+| `Page(offset int, rowCount int) ` | 分页，需配置[分页模式](../../db_instance/config/#分页模式)。 |
+| `IncludeDeleted()`                | 包含软删除的数据（启用软删除模式时使用）。                   |
+| `LastClause(string)`              | SQL 末尾的子句，例如 `FOR UPDATE`。                          |
+| `Do() ([]*E, error)`              | 执行并返回实体。                                             |
 
 *Example*
 
 ```go
 type User struct {
-	Id      *int64
-	Name    *string
+    Id       *int64
+    Name     *string
+    Status   *int8
+    CreateAt *time.Time
 }
 
 func main() {
@@ -38,43 +44,43 @@ func main() {
 		DBType: orm.DBType_.MySQL, //自动配置分页模式
 	}.Build()
 
-	users := db.Find[User](nil).Select("id", "name").
+	users, err := db.Find[User](nil).Select("Id", "Name").
 		Cond(func(c *orm.Cond) {
-			c.Gt("id", 10)
+			c.Gt("Id", 10)
 		}).
 		OrderBy(func(o *orm.OrderBy) {
-			o.Asc("status").Desc("create_at")
+			o.Asc("Status").Desc("CreateAt")
 		}).Page(0, 10).LastClause("FOR UPDATE").Do()
 	// 执行SQL:
 	// SELECT id, name FROM user WHERE id > 10 ORDER BY status ASC, create_at DESC LIMIT 10 FOR UPDATE
 }
 ```
 
-## FindOne
+### FindOne
 
-`FindOne`执行器通过方法`orm.DB.FindOne[E]`创建，它基于`Find`执行器，用于查询单行记录。
+`FindOne` 执行器通过方法 `orm.DB.FindOne[E]` 创建，它基于 `Find` 执行器，用于查询单行记录。
 
 | 方法                              | 描述                                                 |
 |-----------------------------------|------------------------------------------------------|
-| `Select(...string)`               | 同`Find`执行器。                                     |
-| `OnDemand(*orm.Demand)`           | 同`Find`执行器。                                     |
-| `Cond(func(c *orm.Cond))`         | 同`Find`执行器。                                     |
-| `OrderBy(func(o *orm.OrderBy))`   | 同`Find`执行器。                                     |
-| `Page(offset int, rowCount int) ` | 同`Find`执行器。                                     |
-| `IncludeDeleted()`                | 同`Find`执行器。                                     |
-| `LastClause(string)`              | 同`Find`执行器。                                     |
+| `Select(...string)`               | 同 `Find` 执行器。                                   |
+| `OnDemand(*orm.Demand)`           | 同 `Find` 执行器。                                   |
+| `Cond(func(c *orm.Cond))`         | 同 `Find` 执行器。                                   |
+| `OrderBy(func(o *orm.OrderBy))`   | 同 `Find` 执行器。                                   |
+| `Page(offset int, rowCount int) ` | 同 `Find` 执行器。                                   |
+| `IncludeDeleted()`                | 同 `Find` 执行器。                                   |
+| `LastClause(string)`              | 同 `Find` 执行器。                                   |
 | `Lenient()`                       | 指示查询到多行记录时返回首个记录（默认为返回错误）。 |
 | `Do() (*E, error)`                | 执行并返回实体。                                     |
 
-## Insert
+### Insert
 
-`Insert`执行器通过方法`orm.DB.Insert[E]`创建，用于插入记录。支持所有[获取生成Key模式](../../db_instance/config/#获取生成key模式)，其中对于`Oracle`模式限制插入的实体数量不能超过1000个。
+`Insert` 执行器通过方法 `orm.DB.Insert[E]` 创建，用于插入记录。支持[获取生成 Key](../get_generated_key/)。
 
-| 方法                  | 描述                                                                           |
-|-----------------------|--------------------------------------------------------------------------------|
-| `Entities(...*E)`     | 插入的实体，只会插入非`nil`字段。若插入多个实体，则以首个实体的非nil字段为准。 |
-| `Required(...string)` | 必定会插入的字段，若值为`nil`，则插入`null`。                                  |
-| `Do() (int64, error)` | 执行并返回影响行数。                                                           |
+| 方法                  | 描述                                                                               |
+|-----------------------|------------------------------------------------------------------------------------|
+| `Entities(...*E)`     | 插入的实体，只会插入非 `nil` 字段。若插入多个实体，则以首个实体的非 nil 字段为准。 |
+| `Required(...string)` | 必定会插入的字段，若值为 `nil`，则插入 `null`。                                    |
+| `Do() (int64, error)` | 执行并返回影响行数。                                                               |
 
 *Example*
 
@@ -96,7 +102,7 @@ func main() {
 
 	user := &User{Name: new("Alex")}
 	
-	db.Insert[User](nil).Entities(user).Required("status").Do()
+	db.Insert[User](nil).Entities(user).Required("Status").Do()
 	// 执行SQL:
 	// INSERT INTO user(name, status) VALUES('Alex', NULL) RETURNING id
 	
@@ -120,21 +126,20 @@ func main() {
 }
 ```
 
-## Update
+### Update
 
-`Update`执行器通过方法`orm.DB.Update[E]`创建，用于更新记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+`Update` 执行器通过方法 `orm.DB.Update[E]` 创建，用于更新记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
 
-| 方法                                         | 描述                                                                                                         |
-|----------------------------------------------|--------------------------------------------------------------------------------------------------------------|
-| `Entity(*E)`                                 | 更新的实体，只会更新非`nil`字段。带`pk`[标签](../../entity/tag)的字段不会被更新，且非`nil`时会自动作为条件。 |
-| `Required(...string)`                        | 必定会更新的字段，若值为`nil`，则更新为`null`。                                                              |
-| `OnDemand(*orm.Demand)`                      | 按需指定更新的表字段，详见[[按需字段]](#按需字段)。                                                          |
-| `Set(string, any)`                           | 设置字段的更新值。                                                                                           |
-| `SetExpr(string, string)`                    | 设置字段更新为指定的SQL表达式。                                                                              |
-| {{<code>}}Cond(func(c *orm.Cond)){{</code>}} | 条件处理函数，使用参数`c`拼接条件，详见[[查询条件]](../condition)。                                          |
-| `IncludeDeleted()`                           | 包含软删除的数据（启用软删除模式时使用）。                                                                   |
-| `SkipSafety()`                               | 指示跳过防止全表操作的安全检查。                                                                             |
-| `Do() (int64, error)`                        | 执行并返回影响行数。                                                                                         |
+| 方法                                                             | 描述                                                                                                               |
+|------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| `Entity(*E)`                                                     | 更新的实体，只会更新非 `nil` 字段。带 `pk` [标签](../../entity/tag)的字段不会被更新，且非 `nil` 时会自动作为条件。 |
+| `Required(...string)`                                            | 必定会更新的字段，若值为 `nil`，则更新为 `null`。                                                                  |
+| `OnDemand(*orm.Demand)`                                          | 按需指定更新的表字段，详见[按需字段](#按需字段)。                                                                  |
+| {{<code>}}Assignment(handler func(a *orm.Assignment)){{</code>}} | 字段赋值处理函数，详见[字段赋值](#字段赋值)。                                                                      |
+| {{<code>}}Cond(func(c *orm.Cond)){{</code>}}                     | 条件处理函数，详见[查询条件](#查询条件)。                                                                          |
+| `IncludeDeleted()`                                               | 包含软删除的数据（启用软删除模式时使用）。                                                                         |
+| `SkipSafety()`                                                   | 指示跳过防止全表操作的安全检查。                                                                                   |
+| `Do() (int64, error)`                                            | 执行并返回影响行数。                                                                                               |
 
 *Example*
 
@@ -155,35 +160,37 @@ func main() {
 		DBType: orm.DBType_.MySQL,
 	}.Build()
 
-	user := &User{Id: new(int64(1)), Name: new("Alex")}
+	user := &User{Id: new(int64(1)), Name: new("Alex"), Email: new("alex@example.com")}
 
-	affected, _ := db.Update[User](nil).Entity(user).SetExpr("update_at", "now()").Required("status").
-		Cond(func(c *orm.Cond) {
-			c.Eq("status", 1)
-		}).Do()
+	affected, _ := db.Update[User](nil).Entity(user).Required("Status").Assignment(func(a *orm.Assignment) {
+		a.SetExpr("UpdateAt", func(e *orm.Expr) {
+			e.Text("now()")
+		})
+	}).Cond(func(c *orm.Cond) {
+		c.Eq("Status", 1)
+	}).Do()
 	// 执行SQL:
-	// UPDATE user SET name = 'Alex', status = NULL, update_at = now() WHERE id = 1 AND status = 1
+	// UPDATE user SET name = 'Alex', email = 'alex@example.com', status = NULL, update_at = now() WHERE id = 1 AND status = 1
 }
 ```
 
 > [!TIP]
 >
-> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[[更新字段优先级]](#更新字段优先级)。
+> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
 
-## UpdateRows
+### UpdateBatch
 
-`UpdateRows`执行器通过方法`orm.DB.UpdateRows[E]`创建，用于批量按行更新记录。它要求实体`E`必须有且仅有一个带`pk`[标签](../../entity/tag)的字段，更新的实体中该字段不能为`nil`。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+`UpdateBatch` 执行器通过方法 `orm.DB.UpdateBatch[E]` 创建，用于批量按行更新记录。它要求实体 `E` 必须有且仅有一个带 `pk` [标签](../../entity/tag)的字段，更新的实体中该字段不能为 `nil`。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
 
-| 方法                                         | 描述                                                                                                                                                            |
-|----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `Entities(... *E)`                           | 更新的实体，只会更新非`nil`字段，若更新多个实体，则以首个实体的非nil字段为准。带`pk`[标签](../../entity/tag)的不会被更新，会自动作为更新条件，且必须不为`nil`。 |
-| `Required(...string)`                        | 必定会更新的字段，若值为`nil`，则插入`null`。                                                                                                                   |
-| `OnDemand(*orm.Demand)`                      | 按需指定更新的表字段，详见[[按需字段]](#按需字段)。                                                                                                             |
-| `Set(string, any)`                           | 设置字段的更新值。                                                                                                                                              |
-| `SetExpr(string, string)`                    | 设置字段更新为指定的SQL表达式。                                                                                                                                 |
-| {{<code>}}Cond(func(c *orm.Cond)){{</code>}} | 条件处理函数，使用参数`c`拼接条件，详见[[查询条件]](../condition)。                                                                                             |
-| `IncludeDeleted()`                           | 包含软删除的数据（启用软删除模式时使用）。                                                                                                                      |
-| `Do() (int64, error)`                        | 执行并返回影响行数。                                                                                                                                            |
+| 方法                                                             | 描述                                                                                                                                                                                                 |
+|------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Entities(... *E)`                                               | 更新的实体，只会更新非 `nil` 字段，若更新多个实体，则以首个实体的非 nil 字段为准。带 `pk` [标签](../../entity/tag)的不会被更新，会自动作为更新条件，且必须不为 `nil`。**实体为空时执行器不会执行**。 |
+| `Required(...string)`                                            | 必定会更新的字段，若值为 `nil`，则更新为 `null`。                                                                                                                                                    |
+| `OnDemand(*orm.Demand)`                                          | 按需指定更新的表字段，详见[按需字段](#按需字段)。                                                                                                                                                    |
+| {{<code>}}Assignment(handler func(a *orm.Assignment)){{</code>}} | 字段赋值处理函数，详见[字段赋值](#字段赋值)。实体为空时即使设置了字段赋值也不会执行。                                                                                                                |
+| {{<code>}}Cond(func(c *orm.Cond)){{</code>}}                     | 条件处理函数，详见[查询条件](#查询条件)。                                                                                                                                                            |
+| `IncludeDeleted()`                                               | 包含软删除的数据（启用软删除模式时使用）。                                                                                                                                                           |
+| `Do() (int64, error)`                                            | 执行并返回影响行数。                                                                                                                                                                                 |
 
 *Example*
 
@@ -220,10 +227,13 @@ func main() {
 		},
 	}
 
-    affected, _ := db.UpdateRows[User](nil).Entities(users...).SetExpr("update_at", "now()").Required("status").
-		Cond(func(c *orm.Cond) {
-			c.Eq("status", 1)
-		}).Do()
+    affected, _ := db.UpdateBatch[User](nil).Entities(users...).Assignment(func(a *orm.Assignment) {
+		a.SetExpr("UpdateAt", func(e *orm.Expr) {
+			e.Text("now()")
+		})
+	}).Required("Status").Cond(func(c *orm.Cond) {
+		c.Eq("Status", 1)
+	}).Do()
 	// 执行SQL:
 	// UPDATE
 	//    user SET
@@ -246,17 +256,17 @@ func main() {
 
 > [!TIP]
 >
-> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[[更新字段优先级]](#更新字段优先级)。
+> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
 
-## Delete
+### Delete
 
-`Delete`执行器通过方法`orm.DB.Delete[E]`创建，用于物理删除记录。
+`Delete` 执行器通过方法 `orm.DB.Delete[E]` 创建，用于物理删除记录。
 
-| 方法                      | 描述                                                                |
-|---------------------------|---------------------------------------------------------------------|
-| `Cond(func(c *orm.Cond))` | 条件处理函数，使用参数`c`拼接条件，详见[[查询条件]](../condition)。 |
-| `SkipSafety()`            | 指示跳过防止全表操作的安全检查。                                    |
-| `Do() (int64, error)`     | 执行并返回影响行数。                                                |
+| 方法                                      | 描述                                                          |
+|-------------------------------------------|---------------------------------------------------------------|
+| `Cond(func(c *orm.Cond))`                 | 条件处理函数，详见[查询条件](#查询条件)。                     |
+| `SkipSafety()`                            | 指示跳过防止全表操作的安全检查。                              |
+| `Do() (int64, error)`                     | 执行并返回影响行数。                                          |
 
 *Example*
 
@@ -268,16 +278,17 @@ affected, _ := db.Delete[User](nil).Cond(func(c *orm.Cond) {
 // DELETE FROM user WHERE id = 1
 ```
 
-## DeleteSoftly
+### DeleteSoftly
 
-`DeleteSoftly`执行器通过方法`orm.DB.DeleteSoftly[E]`创建，用于软删除记录。必须配置[软删除模式](../../db_instance/column_policy/#软删除模式)才可使用。
+`DeleteSoftly` 执行器通过方法 `orm.DB.DeleteSoftly[E]` 创建，用于软删除记录。必须配置[软删除模式](../../db_instance/column_policy/#软删除模式)才可使用。
 
 
-| 方法                      | 描述                                                                |
-|---------------------------|---------------------------------------------------------------------|
-| `Cond(func(c *orm.Cond))` | 条件处理函数，使用参数`c`拼接条件，详见[[查询条件]](../condition)。 |
-| `SkipSafety()`            | 指示跳过防止全表操作的安全检查。                                    |
-| `Do() (int64, error)`     | 执行并返回影响行数。                                                |
+| 方法                                          | 描述                                                |
+|-----------------------------------------------|-----------------------------------------------------|
+| `Assignment(handler func(a *orm.Assignment))` | 软删除时的额外字段赋值，详见[字段赋值](#字段赋值)。 |
+| `Cond(func(c *orm.Cond))`                     | 条件处理函数，详见[查询条件](#查询条件)。           |
+| `SkipSafety()`                                | 指示跳过防止全表操作的安全检查。                    |
+| `Do() (int64, error)`                         | 执行并返回影响行数。                                |
 
 *Example*
 
@@ -300,22 +311,123 @@ func main() {
 	}.Build()
 
 	db.DeleteSoftly[User](nil).Cond(func(c *orm.Cond) {
-		c.Eq("id", 1)
+		c.Eq("Id", 1)
 	}).Do()
-	// 执行SQL:
+	// 执行SQL: 
 	// UPDATE user SET deleted = id WHERE id = 1 AND deleted = 0
 }
 ```
 
+### Count
+
+`Count` 执行器通过方法 `orm.DB.Count[E]` 创建，用于查询记录总数。
+
+| 方法                      | 描述                                       |
+|---------------------------|--------------------------------------------|
+| `Cond(func(c *orm.Cond))` | 条件处理函数，详见[查询条件](#查询条件)。  |
+| `IncludeDeleted()`        | 包含软删除的数据（启用软删除模式时使用）。 |
+| `Do() (int64, error)`     | 执行并返回记录总数。                       |
+
+*Example*
+
+```go
+db.Count[User](nil).Cond(func(c *orm.Cond) {
+	c.Eq("Status", 1)
+}).Do()
+```
+
+## 排序
+
+`orm.OrderBy` 用于指定查询语句的排序列表。
+
+| 方法                  | 描述                                                          |
+|-----------------------|---------------------------------------------------------------|
+| `Asc(column string)`  | 正序                                                          |
+| `Desc(column string)` | 倒序                                                          |
+| `Error(err error)`    | 设置错误，执行器将不会执行并返回该错误。调用后应立即 return。 |
+
+*Example*
+
+```go
+products, err := db.Find[Product](nil).Select("Id", "Title", "Description").Cond(func(c *orm.Cond) {
+	c.Eq("user_id", userId)
+}).OrderBy(func(o *orm.OrderBy) {
+	switch sortType {
+	case 1:
+		o.Asc("Title")
+	case 2:
+		o.Desc("UpdateAt")
+	default:
+		o.Error(errors.New("unknown sort type"))
+		return
+	}
+	o.Asc("Id")
+}).Page(1, 20).Do()
+// 当sortType=2时，执行SQL:
+// SELECT id, title, description FROM product ORDER BY update_at DESC, id Asc LIMIT 20, 40
+//
+// 当sortType=0时
+// products=[]*Product{}, err="unknown sort type"
+```
+
+## 字段赋值
+
+`orm.Assignment` 用于设置指定字段的值，即 UPDATE 语句的赋值列表。
+
+| 方法                                                               | 描述                                                          |
+|--------------------------------------------------------------------|---------------------------------------------------------------|
+| `SetValue(column string, value any)`                               | 设置值。                                                      |
+| {{<code>}}SetExpr(column string, handler func(e *Expr)){{</code>}} | 设置字段为拼接的 SQL 表达式和参数。                           |
+| `Error(err error)`                                                 | 设置错误，执行器将不会执行并返回该错误。调用后应立即 return。 |
+
+*Example*
+
+```go
+affected, err := db.Update[Account](nil).Assignment(func(a *orm.Assignment) {
+	a.SetValue("UpdateAt", time.Now())
+	if amount == 0 {
+		a.Error(errors.New("illegal amount"))
+		return
+	}
+	a.SetExpr("Balance", func(e *orm.Expr) {
+		e.Text("balance +").Arg(amount)
+	})
+}).Cond(func(c *orm.Cond) {
+	c.Eq("UserId", userId)
+}).Do()
+// 当amount>0，执行SQL:
+// UPDATE account SET balance = balance + ?, update_at = ? WHERE user_id = ?
+//
+// 当amount=0：
+// affected=0, err="illegal amount"
+```
+
+## 字段更新优先级
+
+`Update` 和 `UpdateBatch` 执行器遵循以下规则。
+
+带有 `pk` 标签或匹配字段策略 `OnUpdate().Never()` 的字段不会被更新。其余字段按以下规则确定更新范围：
+
+* `OnDemand` 参数匹配的字段。
+* 无 `OnDemand` 参数时，更新的实体中非 nil 字段；`UpdateBatch` 以首个实体为准。
+* `Assignment`、`Required` 指定的字段、[字段策略](../../db_instance/column_policy/#字段策略)命中字段。
+
+字段的赋值优先级按以下顺序：
+
+1. 强制的字段策略生成的值。
+2. `Assignment` 参数设置的值。
+3. 非 `nil` 的实体字段值。
+4. 非强制的字段策略生成的值。
+
 ## 按需字段
 
-高级执行器的查询/更新操作，可通过任意结构体来确定需要查询/更新的字段。这个结构体对于查询操作来说，是一个最终会被映射的目标，对于更新操作，则是更新数据的来源。
+高级执行器的查询/更新操作，可通过任意结构体来确定需要查询/更新的字段。
 
-执行器的`OnDemand`参数用于设置字段需求，字段需求通过`orm.DemandFor[D]()`创建，其中`D`必须是结构体。`D`与`E`名称相同的字段将被作为需求字段。
+执行器的 `OnDemand` 参数用于设置字段需求，字段需求通过 `orm.DemandFor[D]()` 创建，其中 `D` 必须是结构体。`D` 与 `E` 名称相同的字段将被作为需求字段。
 
 *查询按需字段示例*
 
-假设有个Http接口用于查询简单的用户信息，可根据接口的响应体来确定查询字段。
+假设有个 Http 接口用于查询简单的用户信息，可根据接口的响应体来确定查询字段。
 
 ```go
 // user表实体
@@ -348,7 +460,7 @@ func main() {
 			//Select("id", "name", "avatar_url"). //硬编码方式
 			OnDemand(orm.DemandFor[UserBasicResp]()).
 			Cond(func(c *orm.Cond) {
-				c.Eq("id", id)
+				c.Eq("Id", id)
 			}).Do()
 		// 执行SQL:
 		// SELECT id, name, avatar_url FROM user WHERE id = ?
@@ -369,7 +481,7 @@ func main() {
 
 *更新按需字段示例*
 
-假设有个Http接口用于更新用户信息，可根据接口请求体来确定更新的字段。
+假设有个 Http 接口用于更新用户信息，可根据接口请求体来确定更新的字段。
 
 ```go
 // user表实体
@@ -408,26 +520,148 @@ func main() {
 				Email:     req.Email,
 			}).
 			//Required("name", "avatar_url", "email"). //硬编码方式
-			OnDemand(orm.DemandFor[UserUpdateReq]()).
-			Do()
-		// req的不为nil的字段为Name和AvatarUrl时，执行SQL:
-		// UPDATE user SET name = ?, avatar_url = ?, email = NULL WHERE id = ?
+			OnDemand(orm.DemandFor[UserUpdateReq]()).Do()
+		    // 当req的不为nil的字段只有Name和AvatarUrl时，执行SQL:
+		    // UPDATE user SET name = ?, avatar_url = ?, email = NULL WHERE id = ?
 	})
 	http.ListenAndServe(":8080", nil)
 }
 ```
 
-## 更新字段优先级
+## 查询条件
 
-以下字段一定出现在`Update`和`UpdateRows`执行器的更新字段列表中：
+`orm.Cond` 提供了各种方法用于拼接条件，支持链式调用。
 
-* `OnDemand`匹配的字段。
-* 无`OnDemand`参数时，更新的实体中非nil字段。
-* `Set`、`SetExpr`指定的字段，`Required`指定的字段，[字段策略](../../db_instance/column_policy/#字段策略)命中字段。
+| 方法                                         | 条件操作符/表达式/描述                              |
+|----------------------------------------------|-----------------------------------------------------|
+| `Eq(column string, arg any)`                 | `=`                                                 |
+| `Ne(column string, arg any)`                 | `<>`                                                |
+| `Gt(column string, arg any)`                 | `>`                                                 |
+| `Lt(column string, arg any)`                 | `<`                                                 |
+| `Ge(column string, arg any)`                 | `>=`                                                |
+| `Le(column string, arg any)`                 | `<=`                                                |
+| `Like(column string, str string)`            | `LIKE '%...%'`                                      |
+| `LikeLeft(column string, str string)`        | `LIKE '...%'`                                       |
+| `LikeRight(column string, str string)`       | `LIKE '%...'`                                       |
+| `LikePattern(column string, pattern string)` | `LIKE '...'`                                        |
+| `In[T any](column string, args []T)`         | `IN(...)`                                           |
+| `Between(column string, min, max any)`       | `BETWEEN ... AND ...`                               |
+| `IsNull(column string)`                      | `IS NULL`                                           |
+| `IsNotNull(column string)`                   | `IS NOT NULL`                                       |
+| `Not()`                                      | 下个条件增加 `NOT` 修饰。                           |
+| `Or()`                                       | 下个条件使用 `OR` 连接。                            |
+| `Sub(func(c *orm.Cond))`                     | 子条件处理函数，详见[子条件](#子条件)。             |
+| `Expr(func(c *orm.CondExpr))`                | 条件表达式处理函数，详见[条件表达式](#条件表达式)。 |
 
-字段的赋值优先级按以下顺序：
+*Example*
 
-1. 强制的字段策略生成的值。
-2. `Set`、`SetExpr`指定的值。
-3. 非`nil`的实体字段值。
-4. 非强制的字段策略生成的值。
+```go
+// 查找订单
+func FindOrders(ctx context.Context, userId int64, merchantId int64, orderNo *string, status *int8, startAt *time.Time, endAt *time.Time, page int, pageSize int) ([]*Order, error) {
+	return db.Find[Order](ctx).Cond(func(c *orm.Cond) {
+		c.Eq("UserId", userId).Eq("MerchantId", merchantId)
+		if orderNo != nil {
+			c.Eq("OrderNo", orderNo)
+		}
+		if status != nil {
+			c.Eq("Status", status)
+		}
+		if startAt != nil {
+			if endAt != nil {
+				c.Between("CreateAt", startAt, endAt)
+			} else {
+				c.Ge("CreateAt", startAt)
+			}
+		} else if endAt != nil {
+			c.Le("CreateAt", endAt)
+		}
+	}).OrderBy(func(o *orm.OrderBy) {
+		o.Asc("Id")
+	}).Page((page-1)*pageSize, pageSize).Do()
+	// 当orderNo、startAt、endAt参数不为nil时，执行SQL:
+	// SELECT id, order_no, user_id, merchant_id, amount, status, create_at
+	// FROM order
+	// WHERE user_id = $1
+	//   AND merchant_id = $2
+	//   AND order_no = $3
+	//   AND create_at BETWEEN $4 AND $5
+	// ORDER BY id ASC
+	// LIMIT $6 OFFSET $7
+}
+```
+
+### 子条件
+
+`Sub` 方法用于创建子条件，子条件会自动添加括号对。
+
+*Example*
+
+```go
+// 获取用户单个订单
+func GetOrder(ctx context.Context, userId int64, merchantId int64, orderNo string) ([]*Order, error) {
+	return db.Find[Order](ctx).Select("Id", "OrderNo", "UserId", "MerchantId", "Amount", "Status", "CreateAt").
+		Cond(func(c *orm.Cond) {
+			c.Eq("UserId", userId).Eq("MerchantId", merchantId).Sub(func(c *orm.Cond) {
+				c.Eq("OrderNo", orderNo).Or().Eq("TradeNo", orderNo)
+			})
+		}).Do()
+	// 执行SQL:
+	// SELECT id, order_no, user_id, merchant_id, amount, status, create_at
+	// FROM order
+	// WHERE user_id = $1
+	//   AND merchant_id = $2
+	//   AND (order_no = $3 OR trade_no = $4)
+}
+```
+
+### 条件表达式
+
+`Expr` 方法用于拼接 SQL 表达式和参数。整个表达式会视为一个子条件，自动添加括号对。
+
+*Example*
+
+```go
+// 根据日期查找订单
+func FindOrdersByDate(ctx context.Context, userId int64, merchantId int64, date time.Time) ([]*Order, error) {
+	return db.Find[Order](ctx).Select("Id", "OrderNo", "UserId", "MerchantId", "Amount", "Status", "CreateAt").
+		Cond(func(c *orm.Cond) {
+			c.Eq("UserId", userId).Eq("MerchantId", merchantId).Expr(func(c *orm.CondExpr) {
+				c.Text("create_at = DATE(").Arg(date).Text(")")
+			})
+		}).OrderBy(func(o *orm.OrderBy) {
+		o.Asc("Id")
+	}).Do()
+	// 执行SQL:
+	// SELECT id, order_no, user_id, merchant_id, amount, status, create_at
+	// FROM order
+	// WHERE user_id = $1
+    //   AND merchant_id = $2
+	//   AND (create_at = DATE($3))
+}
+```
+
+## 字段别名
+
+在高级执行器中指定数据库字段名时，可以使用实体字段名或其首字母小写的形式作为别名，也可以直接使用数据库字段名。
+
+*Example*
+
+```go
+type User struct {
+	Id        *int64     `orm:"column=id"`
+	Name      *string    `orm:"column=name"`
+	AvatarUrl *string    `orm:"column=avatar_url"`
+	CreateAt  *time.Time `orm:"column=create_at"`
+}
+
+func main() {
+    // ...
+	
+	// name别名：Name、name
+	// avatar_url别名：AvatarUrl、avatarUrl
+	// create_at别名：CreateAt、createAt
+	db.Find[User](nil).Select("Name", "avatarUrl", "create_at").Cond(func(c *orm.Cond) {
+		c.Eq("id", 1)
+	}).Do()
+}
+```
