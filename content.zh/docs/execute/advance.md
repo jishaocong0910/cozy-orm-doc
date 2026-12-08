@@ -115,14 +115,14 @@ func main() {
 		&User{Name: new("Charlie"), Email: new("charlie@example.com")},
 	).Do()
 	// 执行SQL:
-	// INSERT INTO user(name) VALUES ('John'), ('Charlie')
+	// INSERT INTO user(name) VALUES ('John'), ('Charlie') RETURNING id
 
 	db.Insert[User](nil).Entities(
 		&User{Name: new("Tom"), Email: new("tom@example.com")},
 		&User{Name: new("Jack")},
 	).Do()
 	// 执行SQL:
-	// INSERT INTO user(name, email) VALUES ('Tom', 'tom@example.com'), ('Jack', NULL)
+	// INSERT INTO user(name, email) VALUES ('Tom', 'tom@example.com'), ('Jack', NULL) RETURNING id
 }
 ```
 
@@ -362,9 +362,9 @@ products, err := db.Find[Product](nil).Select("Id", "Title", "Description").Cond
 		return
 	}
 	o.Asc("Id")
-}).Page(1, 20).Do()
+}).Page((3-1)*10, 10).Do()
 // 当sortType=2时，执行SQL:
-// SELECT id, title, description FROM product ORDER BY update_at DESC, id Asc LIMIT 20, 40
+// SELECT id, title, description FROM product WHERE user_id = ? ORDER BY update_at DESC, id Asc LIMIT 10 OFFSET 20
 //
 // 当sortType=0时
 // products=[]*Product{}, err="unknown sort type"
@@ -586,7 +586,7 @@ func FindOrders(ctx context.Context, userId int64, merchantId int64, orderNo *st
 	//   AND order_no = $3
 	//   AND create_at BETWEEN $4 AND $5
 	// ORDER BY id ASC
-	// LIMIT $6 OFFSET $7
+	// LIMIT 10 OFFSET 20
 }
 ```
 
@@ -637,6 +637,7 @@ func FindOrdersByDate(ctx context.Context, userId int64, merchantId int64, date 
 	// WHERE user_id = $1
     //   AND merchant_id = $2
 	//   AND (create_at = DATE($3))
+	// ORDER BY id ASC
 }
 ```
 
