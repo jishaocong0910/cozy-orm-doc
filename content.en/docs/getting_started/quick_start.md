@@ -1,9 +1,9 @@
 ---
-title: Quick start
+title: Quick Start
 weight: 1
 ---
 
-# Quick start
+# Quick Start
 
 The two examples below perform the same CRUD operations with MySQL. Use Go 1.27 or later, create the example table using the SQL in either program, and adjust the connection string for your database.
 
@@ -14,7 +14,7 @@ go get github.com/jishaocong0910/cozy-orm
 go get github.com/go-sql-driver/mysql
 ```
 
-## Using the basic executors
+## Using the Basic Executors
 
 ```go
 package main
@@ -120,7 +120,7 @@ func main() {
 }
 ```
 
-## Using the advanced executors
+## Using the Advanced Executors
 
 ```go
 package main

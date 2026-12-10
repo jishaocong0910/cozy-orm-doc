@@ -1,9 +1,9 @@
 ---
-title: Struct tags
+title: Struct Tags
 weight: 3
 ---
 
-# Struct tags
+# Struct Tags
 
 Use the `orm` struct tag to specify mapping options. Write options as `tag` or `tag=value` and separate multiple options with a semicolon, as in `orm:"column=id;pk;auto"`.
 

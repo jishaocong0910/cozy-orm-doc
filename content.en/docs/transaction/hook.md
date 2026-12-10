@@ -1,15 +1,15 @@
 ---
-title: Transaction hooks
+title: Transaction Hooks
 weight: 3
 ---
 
-# Transaction hooks
+# Transaction Hooks
 
 Transaction hooks let you run a callback before a transaction commits or after it completes.
 
 Call `hook, ok := db.TxHook(ctx)` to register a hook. The call returns a hook and `true` when the context carries an active transaction for `db` and registration is still open. Otherwise it returns `nil, false`.
 
-## Hook callbacks
+## Hook Callbacks
 
 Use the following methods on the returned hook to choose when a callback runs.
 
@@ -72,7 +72,7 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 }
 ```
 
-## Registration limits
+## Registration Limits
 
 Register hooks in the transaction callback. Registration has already closed when `BeforeCommit` runs, and the context passed to `AfterComplete` carries no transaction. Calling `db.TxHook` with either handler's context returns `nil, false`.
 

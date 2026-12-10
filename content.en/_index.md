@@ -13,7 +13,7 @@ CozyORM is a lightweight ORM for Go. Its chainable API lets you write SQL direct
 - **Tuples.** Map a small set of result columns by position without defining a struct for each query.
 - **Code generation.** Generate Go entity types from an existing database schema.
 
-## Tested drivers
+## Tested Drivers
 
 - github.com/go-sql-driver/mysql
 - github.com/sijms/go-ora/v2

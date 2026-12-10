@@ -1,9 +1,9 @@
 ---
-title: Creating a database handle
+title: Creating a Database Handle
 weight: 1
 ---
 
-# Creating a database handle
+# Creating a Database Handle
 
 An `orm.DB` is the handle you use to query and modify a database. To create one, pass your `*sql.DB` connection pool to `orm.Config` and call `Build`.
 

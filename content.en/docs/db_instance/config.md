@@ -5,7 +5,7 @@ weight: 2
 
 # Configuration
 
-## Configuration options
+## Configuration Options
 
 Set the following fields on `orm.Config` before calling `Build`.
 
@@ -31,7 +31,7 @@ CozyORM exposes enum values through package variables whose names end in an unde
 >
 > For details on the enum implementation, see the [enum project](https://github.com/jishaocong0910/enum).
 
-## Pagination modes
+## Pagination Modes
 
 Choose a value from `orm.PageMode_` to control the SQL that `Find` generates for pagination.
 
@@ -40,7 +40,7 @@ Choose a value from `orm.PageMode_` to control the SQL that `Find` generates for
 | `LimitOffset` | `LIMIT count OFFSET offset` |
 | `OffsetFetch` | `OFFSET offset ROWS FETCH NEXT count ROWS ONLY` |
 
-## Identifier delimiters
+## Identifier Delimiters
 
 Choose a value from `orm.IdentifierDelimiter_` to quote table and column names.
 
@@ -50,7 +50,7 @@ Choose a value from `orm.IdentifierDelimiter_` to quote table and column names.
 | `DoubleQuote` | `"user"` |
 | `Bracket` | `[user]` |
 
-## Name mapping
+## Name Mapping
 
 Create a mapper with `orm.NewNameMapper()` and chain the rules you need. The mapper applies them in the order you specify.
 

@@ -1,13 +1,13 @@
 ---
-title: Field types
+title: Field Types
 weight: 2
 ---
 
-# Field types
+# Field Types
 
 Entity fields must be exported pointers, slices, or maps so they can represent SQL `NULL` as `nil`. CozyORM skips embedded fields and unexported fields. It does not recursively map nested structs.
 
-## Standard Go types
+## Standard Go Types
 
 CozyORM supports the following field types, including aliases and defined types based on the supported scalar types.
 
@@ -33,7 +33,7 @@ type User struct {
 }
 ```
 
-## Custom types
+## Custom Types
 
 ### driver.Valuer and sql.Scanner
 

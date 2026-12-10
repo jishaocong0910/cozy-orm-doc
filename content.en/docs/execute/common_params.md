@@ -1,9 +1,9 @@
 ---
-title: Common options
+title: Common Options
 weight: 2
 ---
 
-# Common options
+# Common Options
 
 Every executor takes a `ctx context.Context` argument. CozyORM passes it to the [logger](../../log/logger/) and [column policies](../../db_instance/column_policy/) and uses it for [transaction propagation](../../transaction/propagation/). If `ctx` is `nil`, CozyORM uses `context.Background()`.
 

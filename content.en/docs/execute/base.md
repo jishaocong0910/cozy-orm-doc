@@ -1,9 +1,9 @@
 ---
-title: Basic executors
+title: Basic Executors
 weight: 3
 ---
 
-# Basic executors
+# Basic Executors
 
 Use the basic executors to run SQL you write yourself. `Query` handles statements that return rows, and `Mutation` handles statements that report how many rows they affected. Both can [retrieve generated keys](../get_generated_key/#using-the-basic-executors).
 
@@ -45,7 +45,7 @@ affected, _ := db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
 }).Do()
 ```
 
-## SQL builder
+## SQL Builder
 
 Use `orm.SQLBuilder` to assemble SQL and bind arguments as you go. Its methods can be chained.
 

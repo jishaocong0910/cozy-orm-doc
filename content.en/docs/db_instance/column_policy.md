@@ -1,9 +1,9 @@
 ---
-title: Column policies
+title: Column Policies
 weight: 3
 ---
 
-# Column policies
+# Column Policies
 
 Column policies let advanced executors apply the same rule whenever they insert, update, or soft-delete a row. For example, a policy can set a creation timestamp on insert and prevent later updates to that column.
 
@@ -11,7 +11,7 @@ Create a policy with `orm.NewColumnPolicyConfig(column string)`. By default it a
 
 Only one policy applies to a given column and event. A table-specific policy takes precedence over a default policy. If several policies have the same precedence, the last one added wins.
 
-## Event handlers
+## Event Handlers
 
 Use `OnInsert`, `OnUpdate`, or `OnDeleteSoftly` to choose the event, then configure its behavior with one of the following methods.
 
@@ -73,7 +73,7 @@ db := orm.Config{
 }.Build()
 ```
 
-## Built-in policies
+## Built-in Policies
 
 The following methods configure common column policies.
 
@@ -97,7 +97,7 @@ db := orm.Config{
 }.Build()
 ```
 
-## Soft delete modes
+## Soft Delete Modes
 
 Configure a soft delete mode to use the `DeleteSoftly` executor.
 

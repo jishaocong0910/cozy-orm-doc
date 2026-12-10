@@ -1,9 +1,9 @@
 ---
-title: Transaction propagation
+title: Transaction Propagation
 weight: 2
 ---
 
-# Transaction propagation
+# Transaction Propagation
 
 Executors, transaction hooks, and nested `db.Tx(ctx).Do(...)` calls look in `ctx` for an active transaction (`*sql.Tx`) created by the same `orm.DB` handle. If they find one, they participate in that transaction.
 

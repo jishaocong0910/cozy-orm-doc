@@ -1,9 +1,9 @@
 ---
-title: Starting a transaction
+title: Starting a Transaction
 weight: 1
 ---
 
-# Starting a transaction
+# Starting a Transaction
 
 Call `db.Tx(ctx).Do(...)` to run a function in a transaction. If `ctx` is `nil`, CozyORM uses `context.Background()`.
 

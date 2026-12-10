@@ -9,12 +9,12 @@ To run a database operation, create an executor by calling a method on your `orm
 
 The **basic executors** run SQL you supply. The **advanced executors** generate SQL for common operations from the entity type and the options you specify.
 
-*Basic executors*
+*Basic Executors*
 
 * `Query` executes a statement that returns rows and maps the results to Go values.
 * `Mutation` executes an insert, update, or delete and returns the number of rows affected.
 
-*Advanced executors*
+*Advanced Executors*
 
 * `Find` retrieves multiple rows.
 * `FindOne` retrieves a single row.

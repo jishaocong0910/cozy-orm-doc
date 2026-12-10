@@ -1,9 +1,9 @@
 ---
-title: Entity generator
+title: Entity Generator
 weight: 5
 ---
 
-# Entity generator
+# Entity Generator
 
 The `cozy-orm-gen` package reads your database schema and generates Go entity structs for the tables you choose.
 
@@ -13,7 +13,7 @@ The `cozy-orm-gen` package reads your database schema and generates Go entity st
 go get github.com/jishaocong0910/cozy-orm-gen
 ```
 
-## Quick start
+## Quick Start
 
 ```go
 package main
@@ -42,7 +42,7 @@ func main() {
 }
 ```
 
-## Configuration options
+## Configuration Options
 
 Set the following fields on `gen.Config`, then call `Gen`.
 
@@ -59,7 +59,7 @@ Set the following fields on `gen.Config`, then call `Gen`.
 | `EntityNameSubfix` | `string` | Suffix to add to generated entity type names. |
 | `TypeMappings` | `gen.TypeMappings` | Rules for mapping database column types to Go field types. |
 
-## Custom type mappings
+## Custom Type Mappings
 
 The generator provides default Go types for recognized column types. To use a different field type, edit the generated struct or define a rule in `TypeMappings` so that the generator applies it each time.
 
