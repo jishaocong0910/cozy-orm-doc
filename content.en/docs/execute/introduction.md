@@ -3,7 +3,7 @@ title: Overview
 weight: 1
 ---
 
-# Executors
+# Executor
 
 To run a database operation, create an executor by calling a method on your `orm.DB` handle.
 

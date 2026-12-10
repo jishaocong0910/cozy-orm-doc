@@ -90,7 +90,7 @@ func main() {
 	}
 	fmt.Printf("affected: %d, id: %d\n", affected, *u.Id) // Id now holds the generated key.
 
-	// Retrieve the user by ID.
+	// Get the user by ID.
 	u2, err := db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("SELECT * FROM user WHERE id = ?").Args(u.Id)
 	}).Do()
@@ -193,7 +193,7 @@ func main() {
 	}
 	fmt.Printf("affected: %d, id: %d\n", affected, *u.Id) // Id now holds the generated key.
 
-	// Retrieve the user by ID.
+	// Get the user by ID.
 	u2, err := db.FindOne[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", u.Id)
 	}).Do()

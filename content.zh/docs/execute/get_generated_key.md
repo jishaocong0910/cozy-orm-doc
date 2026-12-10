@@ -5,7 +5,7 @@ weight: 5
 
 # 获取生成 Key
 
-根据所使用的数据库，在 DB 实例配置中设置 `GetGeneratedKeyMode` 参数，并为实体中需要回填的字段添加 `auto` [标签](../../entity/tag)。配置完成后，使用 `Insert` 执行器插入记录时，会将自动生成的 Key 回填到实体对应的字段中。
+根据所使用的数据库设置 `orm.Config.GetGeneratedKeyMode`，并为实体中需要回填的字段添加 `auto` [标签](../../entity/tag)。配置完成后，使用 `Insert` 执行器插入记录时，会将自动生成的 Key 回填到实体对应的字段中。
 
 ## 模式
 

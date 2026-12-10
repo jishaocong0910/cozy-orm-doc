@@ -1,11 +1,11 @@
 ---
-title: 创建实例
+title: 创建DB连接
 weight: 1
 ---
 
-# 创建实例
+# 创建DB连接
 
-`orm.DB` 是一个数据库操作实例，称为 DB 实例，用于连接数据库并提供数据库操作方法。DB 实例通过 `orm.Config` 配置后调用 `Build` 方法创建。
+`orm.DB` 用于连接数据库并提供查询、写入和事务管理等方法。创建 `orm.DB` 时，将已有的 `*sql.DB` 赋给 `orm.Config.RawDB`，再调用 `Build`。
 
 *Example*
 
@@ -16,7 +16,7 @@ if err != nil {
 	panic(err)
 }
 
-// create a orm.DB instance
+// 创建 orm.DB
 db := orm.Config{
 	RawDB:  rawDB,
 	DBType: orm.DBType_.MySQL,

@@ -3,7 +3,7 @@ title: Overview
 weight: 1
 ---
 
-# Entities
+# Entity
 
 An entity is a Go struct that CozyORM uses to read or write a database row. Its fields map to columns, and a `nil` field represents SQL `NULL`.
 

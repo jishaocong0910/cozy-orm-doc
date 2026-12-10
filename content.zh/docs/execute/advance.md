@@ -13,7 +13,7 @@ weight: 4
 
 ### Find
 
-`Find` 执行器通过方法 `orm.DB.Find[E]` 创建，用于查询多行记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+`Find` 执行器通过方法 `orm.DB.Find[E]` 创建，用于查询多行记录。如果配置了[软删除模式](../../db_handler/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
 
 | 方法                              | 描述                                                         |
 |-----------------------------------|--------------------------------------------------------------|
@@ -21,7 +21,7 @@ weight: 4
 | `OnDemand(*orm.Demand)`           | 按需指定查询的表字段，详见[按需字段](#按需字段)。            |
 | `Cond(func(c *orm.Cond))`         | 条件处理函数，详见[查询条件](#查询条件)。                    |
 | `OrderBy(func(o *orm.OrderBy))`   | 排序处理函数，详见[排序](#排序)。                            |
-| `Page(offset int, rowCount int) ` | 分页，需配置[分页模式](../../db_instance/config/#分页模式)。 |
+| `Page(offset int, rowCount int) ` | 分页，需配置[分页模式](../../db_handler/config/#分页模式)。 |
 | `IncludeDeleted()`                | 包含软删除的数据（启用软删除模式时使用）。                   |
 | `LastClause(string)`              | SQL 末尾的子句，例如 `FOR UPDATE`。                          |
 | `Do() ([]*E, error)`              | 执行并返回实体。                                             |
@@ -128,7 +128,7 @@ func main() {
 
 ### Update
 
-`Update` 执行器通过方法 `orm.DB.Update[E]` 创建，用于更新记录。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+`Update` 执行器通过方法 `orm.DB.Update[E]` 创建，用于更新记录。如果配置了[软删除模式](../../db_handler/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
 
 | 方法                                                             | 描述                                                                                                               |
 |------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
@@ -176,11 +176,11 @@ func main() {
 
 > [!TIP]
 >
-> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
+> 参数及[字段策略](../../db_handler/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
 
 ### UpdateBatch
 
-`UpdateBatch` 执行器通过方法 `orm.DB.UpdateBatch[E]` 创建，用于批量按行更新记录。它要求实体 `E` 必须有且仅有一个带 `pk` [标签](../../entity/tag)的字段，更新的实体中该字段不能为 `nil`。如果配置了[软删除模式](../../db_instance/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
+`UpdateBatch` 执行器通过方法 `orm.DB.UpdateBatch[E]` 创建，用于批量按行更新记录。它要求实体 `E` 必须有且仅有一个带 `pk` [标签](../../entity/tag)的字段，更新的实体中该字段不能为 `nil`。如果配置了[软删除模式](../../db_handler/column_policy/#软删除模式)，会自动添加正常（未删除）数据的过滤条件。
 
 | 方法                                                             | 描述                                                                                                                                                                                                 |
 |------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -256,7 +256,7 @@ func main() {
 
 > [!TIP]
 >
-> 参数及[字段策略](../../db_instance/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
+> 参数及[字段策略](../../db_handler/column_policy/#字段策略)都会影响字段更新，详见[字段更新优先级](#字段更新优先级)。
 
 ### Delete
 
@@ -280,7 +280,7 @@ affected, _ := db.Delete[User](nil).Cond(func(c *orm.Cond) {
 
 ### DeleteSoftly
 
-`DeleteSoftly` 执行器通过方法 `orm.DB.DeleteSoftly[E]` 创建，用于软删除记录。必须配置[软删除模式](../../db_instance/column_policy/#软删除模式)才可使用。
+`DeleteSoftly` 执行器通过方法 `orm.DB.DeleteSoftly[E]` 创建，用于软删除记录。必须配置[软删除模式](../../db_handler/column_policy/#软删除模式)才可使用。
 
 
 | 方法                                          | 描述                                                |
@@ -410,7 +410,7 @@ affected, err := db.Update[Account](nil).Assignment(func(a *orm.Assignment) {
 
 * `OnDemand` 参数匹配的字段。
 * 无 `OnDemand` 参数时，更新的实体中非 nil 字段；`UpdateBatch` 以首个实体为准。
-* `Assignment`、`Required` 指定的字段、[字段策略](../../db_instance/column_policy/#字段策略)命中字段。
+* `Assignment`、`Required` 指定的字段、[字段策略](../../db_handler/column_policy/#字段策略)命中字段。
 
 字段的赋值优先级按以下顺序：
 

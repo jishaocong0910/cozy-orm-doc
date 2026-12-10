@@ -103,7 +103,7 @@ func main() {
 
 ### Quote
 
-拼接引用标识符，限定符由 DB 实例配置的 `IdentifierDelimiter` 参数所指定。
+`Quote` 为标识符添加界定符，使用哪种界定符由 `orm.Config.IdentifierDelimiter` 决定。
 
 *Example*
 
@@ -160,7 +160,7 @@ func main() {
 
 ### Arg
 
-拼接参数占位符并设置参数，参数占位符由 DB 实例配置的 `ParamPrefix` 参数所指定。
+`Arg` 添加参数占位符并绑定参数值。占位符的格式由 `orm.Config.ParamPrefix` 决定。
 
 *Example*
 

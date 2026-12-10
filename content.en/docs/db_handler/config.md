@@ -18,7 +18,7 @@ Set the following fields on `orm.Config` before calling `Build`.
 | `ColNameMapper` | `*orm.NameMapper` | Maps struct field names to column names. Defaults to lowercase snake case. See [Name mapping](#name-mapping). |
 | `DBType` | `orm.DBType` | Select a database from `orm.DBType_` to configure `ParamPrefix`, `GetGeneratedKeyMode`, `PageMode`, and `IdentifierDelimiter` for its dialect. Supported databases are MySQL, PostgreSQL, Oracle, SQL Server, and SQLite. For Oracle, table names default to uppercase snake case. |
 | `ParamPrefix` | `string` | Prefix for parameter placeholders. An empty prefix produces `?`. With a prefix, placeholders are numbered from 1, as in `:1`, `:2` or `$1`, `$2`. |
-| `GetGeneratedKeyMode` | `orm.GetGeneratedKeyMode` | Determines how inserts retrieve generated keys. Choose a value from `orm.GetGeneratedKeyMode_`. See [Retrieving generated keys](../../execute/get_generated_key/). |
+| `GetGeneratedKeyMode` | `orm.GetGeneratedKeyMode` | Determines how inserts retrieve generated keys. Choose a value from `orm.GetGeneratedKeyMode_`. See [Get Generated Keys](../../execute/get_generated_key/). |
 | `PageMode` | `orm.PageMode` | Selects the pagination syntax. See [Pagination modes](#pagination-modes) for the values of `orm.PageMode_`. |
 | `IdentifierDelimiter` | `orm.IdentifierDelimiter` | Selects how the SQL builder quotes identifiers. See [Identifier delimiters](#identifier-delimiters) for the values of `orm.IdentifierDelimiter_`. |
 | `ColumnPolicyConfigs` | `orm.ColumnPolicyConfigs` | Defines [column policies](../column_policy/) for the advanced executors. |

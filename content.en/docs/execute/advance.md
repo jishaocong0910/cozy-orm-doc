@@ -13,7 +13,7 @@ Each method takes an entity struct as its type argument `E`. [Tuples](../../enti
 
 ### Find
 
-Call `db.Find[E](ctx)` to retrieve multiple rows. If the entity has a [soft delete policy](../../db_instance/column_policy/#soft-delete-modes), `Find` filters out deleted rows by default.
+Call `db.Find[E](ctx)` to get multiple rows. If the entity has a [soft delete policy](../../db_handler/column_policy/#soft-delete-modes), `Find` filters out deleted rows by default.
 
 | Method | Behavior |
 | --- | --- |
@@ -21,7 +21,7 @@ Call `db.Find[E](ctx)` to retrieve multiple rows. If the entity has a [soft dele
 | `OnDemand(*orm.Demand)` | Selects columns by [matching fields in another struct](#matching-columns-by-struct-field). |
 | `Cond(func(c *orm.Cond))` | Builds the [query conditions](#query-conditions). |
 | `OrderBy(func(o *orm.OrderBy))` | Sets the [sort order](#sorting). |
-| `Page(offset int, rowCount int)` | Skips `offset` rows and returns up to `rowCount` rows. Requires a [pagination mode](../../db_instance/config/#pagination-modes). |
+| `Page(offset int, rowCount int)` | Skips `offset` rows and returns up to `rowCount` rows. Requires a [pagination mode](../../db_handler/config/#pagination-modes). |
 | `IncludeDeleted()` | Includes soft-deleted rows when soft deletion is enabled. |
 | `LastClause(string)` | Appends a trailing SQL clause, such as `FOR UPDATE`. |
 | `Do() ([]*E, error)` | Executes the query and returns the matching entities. |
@@ -58,7 +58,7 @@ func main() {
 
 ### FindOne
 
-Call `db.FindOne[E](ctx)` to retrieve a single row. It supports the same query options as [`Find`](#find) and returns `nil, nil` if no row matches.
+Call `db.FindOne[E](ctx)` to get a single row. It supports the same query options as [`Find`](#find) and returns `nil, nil` if no row matches.
 
 | Method | Behavior |
 | --- | --- |
@@ -74,7 +74,7 @@ Call `db.FindOne[E](ctx)` to retrieve a single row. It supports the same query o
 
 ### Insert
 
-Call `db.Insert[E](ctx)` to insert one or more rows. It can also [retrieve generated keys](../get_generated_key/).
+Call `db.Insert[E](ctx)` to insert one or more rows. It can also [get generated keys](../get_generated_key/).
 
 | Method | Behavior |
 | --- | --- |
@@ -128,7 +128,7 @@ func main() {
 
 ### Update
 
-Call `db.Update[E](ctx)` to update matching rows. With a [soft delete policy](../../db_instance/column_policy/#soft-delete-modes), the update excludes deleted rows by default.
+Call `db.Update[E](ctx)` to update matching rows. With a [soft delete policy](../../db_handler/column_policy/#soft-delete-modes), the update excludes deleted rows by default.
 
 | Method | Behavior |
 | --- | --- |
@@ -176,11 +176,11 @@ func main() {
 
 > [!TIP]
 >
-> Executor options and [column policies](../../db_instance/column_policy/) both affect an update. See [Update precedence](#update-precedence).
+> Executor options and [column policies](../../db_handler/column_policy/) both affect an update. See [Update precedence](#update-precedence).
 
 ### UpdateBatch
 
-Call `db.UpdateBatch[E](ctx)` to update multiple rows by primary key. The entity must have exactly one field with the [`pk` tag](../../entity/tag/), and every entity in the batch must supply a non-`nil` value for it. A [soft delete policy](../../db_instance/column_policy/#soft-delete-modes) excludes deleted rows by default.
+Call `db.UpdateBatch[E](ctx)` to update multiple rows by primary key. The entity must have exactly one field with the [`pk` tag](../../entity/tag/), and every entity in the batch must supply a non-`nil` value for it. A [soft delete policy](../../db_handler/column_policy/#soft-delete-modes) excludes deleted rows by default.
 
 | Method | Behavior |
 | --- | --- |
@@ -256,7 +256,7 @@ func main() {
 
 > [!TIP]
 >
-> Executor options and [column policies](../../db_instance/column_policy/) both affect a batch update. See [Update precedence](#update-precedence).
+> Executor options and [column policies](../../db_handler/column_policy/) both affect a batch update. See [Update precedence](#update-precedence).
 
 ### Delete
 
@@ -280,7 +280,7 @@ affected, _ := db.Delete[User](nil).Cond(func(c *orm.Cond) {
 
 ### DeleteSoftly
 
-Call `db.DeleteSoftly[E](ctx)` to mark matching rows as deleted. Configure a [soft delete mode](../../db_instance/column_policy/#soft-delete-modes) first.
+Call `db.DeleteSoftly[E](ctx)` to mark matching rows as deleted. Configure a [soft delete mode](../../db_handler/column_policy/#soft-delete-modes) first.
 
 
 | Method | Behavior |
@@ -410,7 +410,7 @@ Fields tagged `pk` and columns covered by `OnUpdate().Never()` are excluded. For
 
 * Columns matched by `OnDemand`, if supplied.
 * When `OnDemand` is absent, columns with non-`nil` entity fields. For `UpdateBatch`, the first entity determines this set.
-* Columns named by `Assignment` or `Required`, and columns with an applicable [update policy](../../db_instance/column_policy/).
+* Columns named by `Assignment` or `Required`, and columns with an applicable [update policy](../../db_handler/column_policy/).
 
 For each included column, the executor uses the first applicable value in this list.
 

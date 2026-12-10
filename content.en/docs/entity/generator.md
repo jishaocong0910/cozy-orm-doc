@@ -1,9 +1,9 @@
 ---
-title: Entity Generator
+title: Generator
 weight: 5
 ---
 
-# Entity Generator
+# Generator
 
 The `cozy-orm-gen` package reads your database schema and generates Go entity structs for the tables you choose.
 

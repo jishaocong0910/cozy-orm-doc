@@ -5,19 +5,19 @@ weight: 3
 
 # 事务钩子
 
-事务钩子是在事务实例生命周期的特定节点调用自定义函数的功能。
+事务钩子是在事务生命周期的特定节点调用自定义函数的功能。
 
 通过 `orm.DB.TxHook(ctx context.Context) (*orm.txHook, bool)` 注册事务钩子，当 `ctx` 存在事务才会注册成功，返回 `*orm.txHook` 和 true，否则返回 `nil` 和 false。
 
 ## 钩子节点
 
-`orm.txHook` 是一个事务钩子实例，提供了以下方法用于绑定对应节点的自定义函数。
+事务钩子提供了以下方法用于绑定对应节点的自定义函数。
 
 ### BeforeCommit
 
 在事务提交前执行。
 
-方法参数：`(handler func(ctx context.Context) error)`。`handler` 函数的返回值 `error` 会被事务实例返回，`handler` 的 `ctx` 参数为事务钩子实例的 `ctx`，即可以在相同事务下执行。
+方法参数：`(handler func(ctx context.Context) error)`。`handler` 收到的 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果 `handler` 返回错误，事务会回滚，开启该事务的 `Do` 方法默认返回该错误。
 
 *Example*
 
@@ -74,7 +74,7 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 
 ## 限制
 
-事务实例执行钩子前会关闭钩子的注册，因此在钩子中注册钩子将会失败。
+执行钩子前会关闭钩子的注册，因此在钩子中注册钩子将会失败。
 
 *Example*
 

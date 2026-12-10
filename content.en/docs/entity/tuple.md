@@ -1,9 +1,9 @@
 ---
-title: Tuples
+title: Tuple
 weight: 4
 ---
 
-# Tuples
+# Tuple
 
 Use a tuple with the basic `Query` executor when you need only a few columns or computed values such as aggregates. A tuple maps columns by their position in the result set, so you can query them without defining a new entity type.
 

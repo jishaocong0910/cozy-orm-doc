@@ -61,7 +61,7 @@ func main() {
 		panic(err)
 	}
 
-	// create an orm.DB instance
+	// 创建 orm.DB
 	db := orm.Config{
 		RawDB:  rawDB,
 		DBType: orm.DBType_.MySQL,
@@ -167,7 +167,7 @@ func main() {
 		panic(err)
 	}
 
-	// create an orm.DB instance
+	// 创建 orm.DB
 	db := orm.Config{
 		RawDB:  rawDB,
 		DBType: orm.DBType_.MySQL,

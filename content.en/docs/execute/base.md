@@ -5,7 +5,7 @@ weight: 3
 
 # Basic Executors
 
-Use the basic executors to run SQL you write yourself. `Query` handles statements that return rows, and `Mutation` handles statements that report how many rows they affected. Both can [retrieve generated keys](../get_generated_key/#using-the-basic-executors).
+Use the basic executors to run SQL you write yourself. `Query` handles statements that return rows, and `Mutation` handles statements that report how many rows they affected. Both can [get generated keys](../get_generated_key/#using-the-basic-executors).
 
 ## Executors
 
@@ -16,7 +16,7 @@ Call `db.Query[E](ctx)` to execute a `SELECT` or another statement that returns 
 | Method | Behavior |
 | --- | --- |
 | {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | Supplies the callback that [builds the statement](#sql-builder). |
-| `Map(...*E)` | Maps successive rows into existing entities. See [Retrieving generated keys](../get_generated_key/#using-the-basic-executors). |
+| `Map(...*E)` | Maps successive rows into existing entities. See [Get Generated Keys](../get_generated_key/#using-the-basic-executors). |
 | `Do() ([]*E, error)` | Runs the statement and returns the mapped rows, unless you supplied destinations with `Map`. |
 
 *Example*
@@ -34,7 +34,7 @@ Call `db.Mutation(ctx)` to execute an `INSERT`, `UPDATE`, or `DELETE` statement.
 | Method | Behavior |
 | --- | --- |
 | {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | Supplies the callback that [builds the statement](#sql-builder). |
-| `MapIdentity[E](...*E)` | Specifies which entities receive generated IDs. See [Retrieving generated keys](../get_generated_key/#using-the-basic-executors). |
+| `MapIdentity[E](...*E)` | Specifies which entities receive generated IDs. See [Get Generated Keys](../get_generated_key/#using-the-basic-executors). |
 | `Do() (int64, error)` | Runs the statement and returns the number of rows affected. |
 
 *Example*
