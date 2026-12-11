@@ -54,7 +54,7 @@ func main() {
 | CoverFile        | `bool`                                   | 是否覆盖已有文件。                                                                                |
 | OmitNameTag      | `bool`                                   | 不添加 `table` 和 `column` [标签](../../entity/tag)。                                             |
 | Tables           | `[]string`                               | 需要生成的表。                                                                                    |
-| IgnoreColumns    | {{<code>}}map[string][]string{{</code>}} | 指定忽略的表字段，这些字段不会出现在实体中，key 为表名，value 为字段名。                          |
+| IgnoreColumns    | {{<code>}}map[string][]string{{</code>}} | 指定要忽略的数据库列。这些列不会生成对应的实体字段。键为表名，值为列名列表。                          |
 | EntityNamePrefix | `string`                                 | 实体名称前缀。                                                                                    |
 | EntityNameSubfix | `string`                                 | 实体名称后缀。                                                                                    |
 | TypeMappings     | `gen.TypeMappings`                       | 自定义类型映射规则。                                                                              |
@@ -67,7 +67,7 @@ func main() {
 
 泛型 `T` 为实体字段类型，必须满足[字段类型](../field_type)要求；为了方便，允许将指针类型写成对应的值类型。
 
-`columnType` 参数为数据库字段类型，格式为 `data_type` 或 `data_type(parameter_list)`，参数间分隔符为 `,` 或空格，通配符 `%` 表示单个任意值，`_` 表示非 0。
+`columnType` 参数为数据库列类型，格式为 `data_type` 或 `data_type(parameter_list)`，参数间分隔符为 `,` 或空格，通配符 `%` 表示单个任意值，`_` 表示非 0。
 
 *Example*
 
@@ -110,7 +110,7 @@ func main() {
 
 > [!TIP]
 >
-> 具有精度和小数的数据库字段类型，例如 `numeric`、`decimal` 和 `number`，小数为 0 时可省略，精度和小数都为任意时可省略参数，例如：
+> 具有精度和小数的数据库列类型，例如 `numeric`、`decimal` 和 `number`，小数为 0 时可省略，精度和小数都为任意时可省略参数，例如：
 >
 > - `decimal(10)` 相当于 `decimal(10, 0)`。
 > - `decimal` 相当于 `decimal(%, %)`

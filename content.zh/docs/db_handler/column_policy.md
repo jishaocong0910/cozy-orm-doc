@@ -5,11 +5,11 @@ weight: 3
 
 # 字段策略
 
-字段策略作用于高级执行器，用于配置字段在数据库操作事件中的统一处理逻辑。
+字段策略作用于高级执行器，用于配置数据库列在操作事件中的处理规则。
 
 通过 `orm.NewColumnPolicyConfig(column string)` 创建字段策略配置。使用 `ForTable` 方法指定配置适用的表；未指定时，该配置作为所有表的默认配置。使用 `IgnoreTable` 方法可排除指定的表。
 
-同一字段在同一事件下只会使用一个策略配置，匹配到多个时，优先使用指定了 `ForTable` 的配置，仍有多个匹配时，使用最后添加的配置。
+同一列在同一事件下只会使用一个策略配置，匹配到多个时，优先使用指定了 `ForTable` 的配置，仍有多个匹配时，使用最后添加的配置。
 
 ## 事件处理
 
@@ -24,13 +24,13 @@ weight: 3
     </thead>
     <tbody> 
         <tr>
-            <td rowspan="3">OnInsert/OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>在插入/更新记录时生成字段值。<code>force</code> 指定是否强制使用生成的值，若为 <code>false</code> 则仅在插入/更新的值为 <code>nil</code> 时使用。<code>batchReuse</code> 指定是否在批量插入/更新（高级执行器 <code>Insert</code>/<code>UpdateBatch</code>）时只生成一次并复用，若为 <code>false</code> 则每行都生成一次。<code>value</code> 为字段值的生成函数。</td>
+            <td rowspan="3">OnInsert/OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>在插入或更新记录时为列生成值。<code>force</code> 指定是否强制使用生成的值，若为 <code>false</code> 则仅在插入/更新的值为 <code>nil</code> 时使用。<code>batchReuse</code> 指定是否在批量插入/更新（高级执行器 <code>Insert</code>/<code>UpdateBatch</code>）时只生成一次并复用，若为 <code>false</code> 则每行都生成一次。<code>value</code> 是生成列值的函数。</td>
         </tr>
         <tr>
-            <td><code>Text(force bool, batchReuse bool, text func(ctx context.Context) string)</code></td><td>与 <code>Value</code> 方法功能相同，区别是字段值为纯文本拼接到 SQL。</td>
+            <td><code>Text(force bool, batchReuse bool, text func(ctx context.Context) string)</code></td><td>与 <code>Value</code> 功能相同，区别是生成的值会作为纯文本拼接到 SQL。</td>
         </tr>
         <tr>
-            <td><code>Never()</code></td><td>不赋值。将忽略插入/更新记录时对字段的赋值。</td>
+            <td><code>Never()</code></td><td>插入或更新记录时跳过该列。</td>
         </tr>
         <tr>
             <td rowspan="2">OnDeleteSoftly</td><td><code>AssignedPkMode[T](normalValue&nbsp;T)</code></td><td rowspan="2">指定软删除模式，见<a href="#软删除模式">软删除模式</a>。</td>
@@ -49,19 +49,19 @@ db := orm.Config{
 	RawDB:  rawDB,
 	DBType: orm.DBType_.MySQL,
 	ColumnPolicyConfigs: orm.ColumnPolicyConfigs{
-		// 所有表的id字段使用自定义的ID生成器创建，并且禁止更新。
+		// 所有表的 id 列使用自定义 ID 生成器赋值，并且禁止更新。
 		orm.NewColumnPolicyConfig("id").
 			OnInsert().Value(true, false, func(ctx context.Context) any {
 			return myIdGenerator.Int64()
 		}).OnUpdate().Never(),
 
-		// 插入user表时，若name字段值为nil则随机生成。
+		// 向 user 表插入记录时，若 name 列对应的实体字段为 nil，则随机生成该列的值。
 		orm.NewColumnPolicyConfig("name").ForTable("user").
 			OnInsert().Value(false, false, func(ctx context.Context) any {
 			return fmt.Sprintf("user_%09d", rand.Intn(1000000000))
 		}),
 
-		// 插入user表时，region字段值从Context中获取。
+		// 向 user 表插入记录时，region 列的值从 ctx 获取。
 		orm.NewColumnPolicyConfig("region").ForTable("user").
 			OnInsert().Value(true, true, func(ctx context.Context) any {
 			if region, ok := ctx.Value("region").(string); ok {
@@ -79,9 +79,9 @@ db := orm.Config{
 
 | 方法          | 描述                                                                             |
 |---------------|----------------------------------------------------------------------------------|
-| UseCreateTime | 适用于创建时间字段，插入时若字段值为 `nil`，则使用 `time.Now()` 生成，禁止更新。 |
-| UseUpdateTime | 适用于更新时间字段，插入时字段值为 `nil`和更新时，使用 `time.Now()` 生成。       |
-| UseRowVersion | 适用于版本号字段，插入时若字段值为 `nil`，则设为 `1`，更新时递增。               |
+| UseCreateTime | 适用于创建时间列。插入时若对应的实体字段为 `nil`，则用 `time.Now()` 生成值。更新时跳过该列。 |
+| UseUpdateTime | 适用于更新时间列。插入时若对应的实体字段为 `nil`，则用 `time.Now()` 生成值。每次更新时也会生成值。       |
+| UseRowVersion | 适用于版本号列。插入时若对应的实体字段为 `nil`，则设为 `1`，更新时递增。               |
 
 *Example*
 
@@ -101,13 +101,13 @@ db := orm.Config{
 
 软删除模式用于启用高级执行器 `DeleteSoftly`。
 
-软删除的设计兼容表的唯一约束——使唯一约束在删除记录后失效，实现方案是：表增加删除标记字段，创建唯一索引时与删除标记字段做联合索引。
+软删除的设计兼容表的唯一约束——使唯一约束在删除记录后失效，实现方案是：在表中增加删除标记列，并将它纳入联合唯一索引。
 
-{{<code>}}orm.NewColumnPolicyConfig(column string){{</code>}} 的 `column` 参数为删除标记字段，`OnDeleteSoftly` 的事件方法 `AssignedPkMode(normalValue)` 和 `AssignedNullMode(normalValue)` 用于指定模式，其中 `normalValue` 参数指定了正常（未删除）数据的查询条件。
+{{<code>}}orm.NewColumnPolicyConfig(column string){{</code>}} 的 `column` 参数为删除标记列名，`OnDeleteSoftly` 的事件方法 `AssignedPkMode(normalValue)` 和 `AssignedNullMode(normalValue)` 用于指定模式，其中 `normalValue` 参数指定了正常（未删除）数据的查询条件。
 
 ### AssignedPkMode
 
-该模式删除记录时会将删除标记字段值赋值为主键。要求表必须有且仅有一个主键字段，实体对应字段必须带 `pk` [标签](../../entity/tag)，且删除标记字段类型与主键字段类型相同。所有数据库都可使用该模式。
+该模式删除记录时会将删除标记列的值设为主键值。要求表必须有且仅有一个主键列，实体对应字段必须带 `pk` [标签](../../entity/tag)，且删除标记列与主键列的类型相同。所有数据库都可使用该模式。
 
 *Example*
 
@@ -154,7 +154,7 @@ func main() {
 
 ### AssignedNullMode
 
-该模式删除记录时会将删除标记字段值赋值为 `null`。要求唯一约束在含有 `null` 值字段时失效，因此仅适用于部分数据库，如 MySQL、PostgreSQL 和 SQLite。而 Oracle 和 SQL Server 的唯一索引非此特性，因此不能使用该模式。可通过下面的 SQL 测试。
+该模式删除记录时会将删除标记列的值设为 `null`。要求唯一索引允许含有 `null` 的重复键值，因此仅适用于部分数据库，如 MySQL、PostgreSQL 和 SQLite。而 Oracle 和 SQL Server 的唯一索引非此特性，因此不能使用该模式。可通过下面的 SQL 测试。
 
 ```sql
 -- 测试是否可用AssignedNullMode
@@ -208,6 +208,6 @@ func main() {
 		c.Eq("id", 1)
 	}).Do()
 	// 执行SQL:
-	// UPDATE user SET deleted = NULL WHERE id = 1 AND deleted = 0
+	// UPDATE user SET deleted = null WHERE id = 1 AND deleted = 0
 }
 ```

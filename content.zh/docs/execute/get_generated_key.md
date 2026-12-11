@@ -17,7 +17,7 @@ weight: 5
 | LastInsertId    | 将 `sql.Result.LastInsertId()` 的返回值作为最后一条插入记录的 ID，可适配 SQLite。                                                                            |
 | InsertReturning | 通过 `INSERT ... RETURNING ...` 语法返回生成的 Key，可适配 PostgreSQL、SQLite。                                                                              |
 | SQLServer       | 通过 SQL Server 的 `INSERT ... OUTPUT ...` 语法返回生成的 Key，专门适配 SQL Server。                                                                         |
-| Oracle          | 通过 Oracle 的 `INSERT ... RETURNING ... INTO ...` 语法返回生成的 Key，专门适配 Oracle，只支持被 {{<code>}}GENERATED ... AS IDENTITY{{</code>}} 修饰的字段。 |
+| Oracle          | 通过 Oracle 的 `INSERT ... RETURNING ... INTO ...` 语法返回生成的 Key，专门适配 Oracle，只支持被 {{<code>}}GENERATED ... AS IDENTITY{{</code>}} 修饰的列。 |
 
 ## 限制
 
@@ -75,7 +75,7 @@ func main() {
 }
 ```
 
-`Query` 执行器可以通过自定义 SQL 插入记录并返回生成 Key，再通过 `Map` 将返回结果按顺序映射到实体中。此方式可用于 PostgreSQL 的 `INSERT ... RETURNING ...`、SQL Server 的 `INSERT ... OUTPUT ...` 等返回结果集的语法。指定 `Map` 参数后，`Do` 方法不再返回查询结果。
+`Query` 执行器可以通过自定义 SQL 插入记录并返回生成 Key，再通过 `Map` 将返回结果按顺序映射到实体中。此方式可用于 PostgreSQL 的 `INSERT ... RETURNING ...`、SQL Server 的 `INSERT ... OUTPUT ...` 等返回结果集的语法。指定 `Map` 参数后，`Do` 不再返回查询结果。
 
 与上文提到的[限制](#限制)一样，多行插入时，返回行的顺序可能与插入行顺序不一致，导致回填的 Key 与实体不匹配。
 

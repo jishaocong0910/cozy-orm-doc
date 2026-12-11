@@ -13,6 +13,10 @@ Call `db.Tx(ctx).Do(...)` to run a function in a transaction. If `ctx` is `nil`,
 | `TxOptions(*sql.TxOptions)` | Sets the options used when starting a new transaction. |
 | {{<code>}}Do(func(ctx context.Context) error){{</code>}} | Runs the callback. When this call starts the transaction, a successful callback allows it to commit. An error or panic causes a rollback, and `Do` returns an error. Pass the callback's context to each executor that should participate. See [Transaction propagation](../propagation/). |
 
+When you nest `Tx` calls on the same `orm.DB` handle, pass the `ctx` from the outer `Do` callback to the inner `Tx` call so it joins the same transaction. See [Transaction propagation](../propagation/).
+
+If the inner `Do` method returns an error, return it from the outer callback to roll back the transaction. If the outer callback ignores the error and returns `nil`, the transaction can still commit.
+
 *Example*
 
 ```go

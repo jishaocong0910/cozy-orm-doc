@@ -11,7 +11,7 @@ weight: 3
 
 ### Query
 
-`Query` 执行器使用方法 `orm.DB.Query[E]` 创建，其中泛型 `E` 必须是结构体，用于执行 SELECT 语句，底层使用方法 `sql.Stmt.QueryContext` 执行。
+`Query` 执行器使用 `orm.DB.Query[E]` 创建，其中泛型 `E` 必须是结构体，用于执行 SELECT 语句，底层使用方法 `sql.Stmt.QueryContext` 执行。
 
 | 方法                                                   | 描述                                                    |
 |--------------------------------------------------------|---------------------------------------------------------|
@@ -29,7 +29,7 @@ users, _ := db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 
 ### Mutation
 
-`Mutation` 执行器使用方法 `orm.DB.Mutation` 创建，用于执行 INSERT、UPDATE 和 DELETE 语句，底层使用方法 `sql.Stmt.ExecContext` 执行。
+`Mutation` 执行器使用 `orm.DB.Mutation` 创建，用于执行 INSERT、UPDATE 和 DELETE 语句，底层使用方法 `sql.Stmt.ExecContext` 执行。
 
 | 方法                                                   | 描述                                                    |
 |--------------------------------------------------------|---------------------------------------------------------|

@@ -5,19 +5,19 @@ weight: 3
 
 # 事务钩子
 
-事务钩子是在事务生命周期的特定节点调用自定义函数的功能。
+事务钩子用于在事务的特定阶段执行回调。
 
 通过 `orm.DB.TxHook(ctx context.Context) (*orm.txHook, bool)` 注册事务钩子，当 `ctx` 存在事务才会注册成功，返回 `*orm.txHook` 和 true，否则返回 `nil` 和 false。
 
 ## 钩子节点
 
-事务钩子提供了以下方法用于绑定对应节点的自定义函数。
+用以下方法为事务的不同阶段设置回调。
 
 ### BeforeCommit
 
 在事务提交前执行。
 
-方法参数：`(handler func(ctx context.Context) error)`。`handler` 收到的 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果 `handler` 返回错误，事务会回滚，开启该事务的 `Do` 方法默认返回该错误。
+方法参数：`(handler func(ctx context.Context) error)`。回调收到的 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果回调返回错误，事务会回滚，开启该事务的 `Do` 默认返回该错误。
 
 *Example*
 
@@ -52,11 +52,11 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 
 在事务完成后执行。
 
-方法参数：`(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。`handler` 的 `ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
+方法参数：`(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。回调的 `ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
 
-若 `handler` 发生 panic，会被恢复并打印错误日志，不影响事务结果，也不会作为事务错误返回。
+如果回调发生 panic，会被恢复并打印错误日志，不影响事务结果，也不会作为事务错误返回。
 
-`copyCtxKeys` 用于指定需要从事务钩子的 `ctx` 复制到 `handler` 的 `ctx` 中的 key。
+`copyCtxKeys` 用于指定需要从事务钩子的 `ctx` 复制到回调的 `ctx` 中的 key。
 
 ```go
 // 导入文件的数据

@@ -5,13 +5,17 @@ weight: 1
 
 # 开启事务
 
-`orm.DB.Tx(ctx context.Context)` 返回一个用于管理事务生命周期的变量。调用该变量的 `Do` 方法，即可在事务中执行回调函数。若传给 `Tx` 的 `ctx` 为 `nil`，则使用 `context.Background()`。
+`orm.DB.Tx(ctx context.Context)` 返回一个用于管理事务生命周期的变量。调用该变量的 `Do` 方法，即可在事务中执行回调。若传给 `Tx` 的 `ctx` 为 `nil`，则使用 `context.Background()`。
 
 | 方法                                                     | 描述                                                                                                                                                                             |
 |----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Must()`                                                 | 指示发生错误时 panic，并将原错误作为 panic 值（默认为返回错误）。                                                                                                                |
 | `TxOptions(*sql.TxOptions)`                              | 设置事务选项。                                                                                                                                                                   |
-| {{<code>}}Do(func(ctx context.Context) error){{</code>}} | 业务处理函数，用于执行事务中的数据库操作，若发生 panic，会recover并返回错误。将业务处理函数的 `ctx` 参数传递给执行器，即可使执行器在事务中执行，详见[事务传播](../propagation)。 |
+| {{<code>}}Do(func(ctx context.Context) error){{</code>}} | 执行事务回调。如果回调发生 panic，`Do` 会 recover 并返回错误。将回调收到的 `ctx` 传给执行器，即可使执行器在事务中执行，详见[事务传播](../propagation)。 |
+
+在同一个 `orm.DB` 上嵌套调用 `Tx` 时，把外层 `Do` 回调收到的 `ctx` 传给内层 `Tx`，内层调用就会加入外层事务。详见[事务传播](../propagation/)。
+
+如果内层的 `Do` 返回错误，外层事务的回调应将该错误返回，让整个事务回滚。如果外层回调忽略错误并返回 `nil`，事务仍可能提交。
 
 *Example*
 
@@ -19,7 +23,7 @@ weight: 1
 // 创建订单
 func CreateOrder(normalCtx context.Context, order *Order, payment *Payment) error {
 	return db.Tx(normalCtx).Do(func(ctx context.Context) error {
-		// 业务处理函数的ctx参数必须传递给执行器，才能使其在事务中执行。
+		// 把回调收到的 ctx 传给执行器，执行器才会在事务中执行。
 		_, err := db.Insert[Order](ctx).Entities(order).Do()
 		if err != nil {
 			return err
