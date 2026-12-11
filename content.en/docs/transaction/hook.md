@@ -22,6 +22,11 @@ The handler receives the context passed to `TxHook`, so its database operations 
 *Example*
 
 ```go
+type ImportFileTask struct {
+	FileUrl     *string
+	ContentType *string
+}
+
 // ImportFile schedules a file import or runs it immediately.
 func ImportFile(ctx context.Context, fileUrl string) error {
 	// In a transaction, enqueue the import for later processing.
@@ -30,8 +35,8 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 		h.BeforeCommit(func(hookCtx context.Context) error {
 			contentType, _ := ctx.Value("Content-Type").(string)
 			_, err := db.Insert[ImportFileTask](hookCtx).Entities(&ImportFileTask{
-				FileUrl:     fileUrl,
-				ContentType: contentType,
+				FileUrl:     new(fileUrl),
+				ContentType: new(contentType),
 			}).Do()
 			return err
 		})

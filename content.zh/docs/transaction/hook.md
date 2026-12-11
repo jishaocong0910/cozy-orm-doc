@@ -22,6 +22,11 @@ weight: 3
 *Example*
 
 ```go
+type ImportFileTask struct {
+	FileUrl     *string
+	ContentType *string
+}
+
 // 导入文件的数据
 func ImportFile(ctx context.Context, fileUrl string) error {
 	// 若ctx存在事务，则在事务提交之前插入导入文件任务记录（后续再处理）。
@@ -30,8 +35,8 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 		h.BeforeCommit(func(hookCtx context.Context) error {
 			contentType, _ := ctx.Value("Content-Type").(string)
 			_, err := db.Insert[ImportFileTask](hookCtx).Entities(&ImportFileTask{
-				FileUrl:     fileUrl,
-				ContentType: contentType,
+				FileUrl:     new(fileUrl),
+				ContentType: new(contentType),
 			}).Do()
 			return err
 		})

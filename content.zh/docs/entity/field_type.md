@@ -5,17 +5,17 @@ weight: 2
 
 # 字段类型
 
-实体不支持嵌套结构体字段和非导出字段，这些字段会被忽略。实体字段的种类必须为 **Pointer**、**Slice** 或 **Map**， 用`nil` 映射数据库中的 `null` 值。
+实体中用于映射数据库列的字段必须是导出的指针、切片或 map，以便用 `nil` 表示 SQL `NULL`。CozyORM 会跳过嵌入字段和非导出字段，也不会递归映射嵌套结构体。
 
 ## Go 内置类型
 
 支持以下 Go 内置类型，以及它们的类型定义和别名。
 
-| 种类    | 内置类型                                                                                                                                                        |
-|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Pointer | `int`、`int8`、`int16`、`int32`、`int64`、`uint`、`uint8`、`uint16`、`uint32`、`uint64`、`float32`、`float64`、`bool`、`string`、`[N]byte`（数组）、`time.Time` |
-| Slice   | `byte`                                                                                                                                                          |
-| Map     | （只支持自定义类型）                                                                                                                                            |
+| 种类    | 内置类型                                                                                                                                                              |
+|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Pointer | 指针：`int`、`int8`、`int16`、`int32`、`int64`、`uint`、`uint8`、`uint16`、`uint32`、`uint64`、`float32`、`float64`、`bool`、`string`、`[N]byte`（数组）、`time.Time` |
+| Slice   | `[]byte`                                                                                                                                                              |
+| Map     | （只支持自定义类型）                                                                                                                                                  |
 
 *Example*
 
@@ -37,7 +37,7 @@ type User struct {
 
 ### Valuer&Scanner
 
-实现 Go 内置接口 `driver.Valuer` 和 `sql.Scanner` 的类型可直接用于 CozyORM，例如 `github.com/shopspring/decimal` 库的 `Decimal` 类型。
+同时实现 `driver.Valuer` 和 `sql.Scanner` 的类型可以直接用于 CozyORM。例如，可以用 `github.com/shopspring/decimal` 库的 `*decimal.Decimal` 表示账户余额。
 
 *Example*
 

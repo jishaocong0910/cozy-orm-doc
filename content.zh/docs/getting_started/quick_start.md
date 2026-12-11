@@ -9,6 +9,7 @@ weight: 1
 
 ```shell
 go get github.com/jishaocong0910/cozy-orm
+go get github.com/go-sql-driver/mysql
 ```
 
 ## 基础执行器

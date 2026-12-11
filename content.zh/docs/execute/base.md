@@ -51,7 +51,7 @@ affected, _ := db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
 
 ### Text
 
-拼接文本。
+按原样追加 SQL 片段。下面的示例只更新值不为 `nil` 的字段。
 
 *Example*
 
@@ -103,7 +103,7 @@ func main() {
 
 ### Quote
 
-`Quote` 为标识符添加界定符，使用哪种界定符由 `orm.Config.IdentifierDelimiter` 决定。
+用于追加表名、列名等标识符，并按 `orm.Config.IdentifierDelimiter` 的配置为它们添加界定符。
 
 *Example*
 
@@ -160,7 +160,7 @@ func main() {
 
 ### Arg
 
-`Arg` 添加参数占位符并绑定参数值。占位符的格式由 `orm.Config.ParamPrefix` 决定。
+添加参数占位符并绑定参数值。占位符的格式由 `orm.Config.ParamPrefix` 决定。
 
 *Example*
 
@@ -213,7 +213,7 @@ func main() {
 
 ### Args
 
-添加参数。
+当 SQL 文本已经写好占位符时，用 `Args` 按顺序传入对应的参数值。
 
 *Example*
 
@@ -226,15 +226,15 @@ db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 
 ### ForEach
 
-用于遍历切片拼接 SQL 语句，添加开始、分隔和结束符号。
+为切片中的每个元素拼接一个 SQL 片段，可以指定元素之间的分隔符以及整段的前后缀。
 
 方法参数：`(sep separate, items []T, handler func(i int, item T))`。其中 `handler` 的参数 `i` 为当前元素的索引，`item` 为当前元素。`sep` 通过 SQL 构建器的以下方法指定：
 
-| 函数                                        | 描述                                                   |
-|---------------------------------------------|--------------------------------------------------------|
-| `Sep(separator string)`                     | 拼接分隔符。                                           |
-| `SepWrap(open, separator, close string)`    | 拼接开始、分隔和结束符。                               |
-| `SepWrapOpt(open, separator, close string)` | 拼接开始、分隔和结束符，切片为空时不拼接开始和结束符。 |
+| 方法 | 描述 |
+| --- | --- |
+| `Sep(separator string)` | 在元素之间拼接分隔符。 |
+| `SepWrap(open, separator, close string)` | 同时拼接前后缀，切片为空时仍拼接前后缀。 |
+| `SepWrapOpt(open, separator, close string)` | 切片非空时与 `SepWrap` 相同，切片为空时不拼接任何内容。 |
 
 *Example*
 
@@ -269,9 +269,9 @@ func main() {
 
 ### Accept
 
-接受自定义的 SQL 拼接。
+将部分 SQL 的拼接交给可复用的 `orm.SQLWriter`。
 
-方法参数：`(w SQLWriter)`。`SQLWriter` 是一个接口，要求实现 `WriteSQL(*SQLBuilder)` 方法，用于自定义拼接 SQL 语句。
+传入的值须实现 `WriteSQL(*orm.SQLBuilder)` 方法，将 SQL 片段写入当前构建器。
 
 *Example*
 
