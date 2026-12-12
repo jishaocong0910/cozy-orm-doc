@@ -35,9 +35,9 @@ type User struct {
 
 ## Custom Types
 
-### driver.Valuer and sql.Scanner
+### Valuer and Scanner
 
-You can use types that implement both `driver.Valuer` and `sql.Scanner` directly. For example, the `Decimal` type from `github.com/shopspring/decimal` can represent a balance.
+Types that implement both Go standard library interfaces `driver.Valuer` and `sql.Scanner` can be used directly with CozyORM. One example is `*decimal.Decimal` from `github.com/shopspring/decimal`.
 
 *Example*
 
@@ -57,7 +57,7 @@ type Account struct {
 
 Implement `orm.Converter[T]` to define how CozyORM converts between your Go type and a database value.
 
-The type parameter `T` is the intermediate Go type used for conversion. Choose one of the standard types listed above. Where a pointer is supported, you can also use its element type. The return type of `ToArg` must match the parameter type of `ToField`.
+The type parameter `T` is the intermediate Go type used for conversion. It must be one of the standard types listed above. Where a pointer is supported, you can also use its element type. The return type of `ToArg` must match the parameter type of `ToField`.
 
 | Method | Behavior |
 | --- | --- |
@@ -66,7 +66,7 @@ The type parameter `T` is the intermediate Go type used for conversion. Choose o
 
 > [!WARNING]
 >
-> A map's zero value is `nil`. If `ToField` assigns individual entries, initialize the map first. Assigning to a nil map panics.
+> A map's zero value is `nil`. If `ToField` assigns individual entries, initialize the map first. Assigning to a `nil` map panics.
 
 *Example*
 
@@ -85,7 +85,7 @@ type Product struct {
 	SkuMap      SkuMap
 }
 
-// Description is stored as JSON.
+// Description is a custom struct type stored as JSON.
 type Description struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
@@ -94,16 +94,17 @@ type Description struct {
 // ToArg accepts either a value receiver or a pointer receiver.
 func (d *Description) ToArg() string {
 	// CozyORM calls ToArg only when d is non-nil.
-	b, _ := json.Marshal(d)
+	b, _ := json.Marshal(*d)
 	return string(b)
 }
 
 // ToField requires a pointer receiver.
 func (d *Description) ToField(src string) {
+	// CozyORM calls ToField only for non-NULL values. Decode the value into d.
 	json.Unmarshal([]byte(src), d)
 }
 
-// Tags are stored as a comma-separated string.
+// Tags is a custom slice type stored as a comma-separated string.
 type Tags []string
 
 func (p Tags) ToArg() string {
@@ -111,11 +112,10 @@ func (p Tags) ToArg() string {
 }
 
 func (p *Tags) ToField(src string) {
-	// src holds a non-NULL column value.
 	*p = strings.Split(src, ",")
 }
 
-// SkuMap is stored as a JSON object.
+// SkuMap is a custom map type stored as a JSON object.
 type SkuMap map[string]string
 
 func (s SkuMap) ToArg() *string {

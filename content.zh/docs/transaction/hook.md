@@ -17,7 +17,7 @@ weight: 3
 
 在事务提交前执行。
 
-方法参数：`(handler func(ctx context.Context) error)`。回调收到的 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果回调返回错误，事务会回滚，开启该事务的 `Do` 默认返回该错误。
+方法参数为 `(handler func(ctx context.Context) error)`。`handler`为回调函数，其中 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果回调返回错误，事务会回滚，开启该事务的 `Do` 默认返回该错误。
 
 *Example*
 
@@ -52,7 +52,7 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 
 在事务完成后执行。
 
-方法参数：`(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。回调的 `ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
+方法参数为 `(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。`handler`为回调函数，`ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
 
 如果回调发生 panic，会被恢复并打印错误日志，不影响事务结果，也不会作为事务错误返回。
 

@@ -7,7 +7,7 @@ weight: 2
 
 开启事务、执行器执行 SQL 或注册事务钩子时，CozyORM 都会检查 `ctx` 中是否有由同一个 `orm.DB` 开启且尚未结束的事务（`*sql.Tx`）。如果有，开启事务会加入该事务，执行器在事务中执行 SQL，钩子将注册到事务上。
 
-如果没有这样的事务，开启事务会自动创建（`*sql.Tx`），并通设置到 `ctx` 传递该事务，而执行器在事务外执行 SQL，事务钩子会注册失败。
+如果没有这样的事务，开启事务会自动创建（`*sql.Tx`），并通设置到 `ctx` 传递该事务，而执行器会在事务外执行 SQL，事务钩子会注册失败。
 
 > [!TIP]
 > 可以调用 `orm.DB.InTx` 判断 `ctx` 中是否有由当前 `orm.DB` 开启且尚未结束的事务。
@@ -44,15 +44,6 @@ func DeductInventory(ctx context.Context, order *Order) error {
 			a.SetValue("stock", remainingStock)
 		}).Cond(func(c *orm.Cond) {
 			c.Eq("id", inventory.Id)
-		}).Do()
-
-		db.Insert[InventoryLog](ctx).Must().Entities(&InventoryLog{
-			InventoryId:    inventory.Id,
-			OrderId: order.Id,
-			Stock:          order.Quantity,
-			StockBefore:    inventory.Stock,
-			StockAfter:     new(remainingStock),
-			Operation:      new("deduct"),
 		}).Do()
 		return nil
 	})

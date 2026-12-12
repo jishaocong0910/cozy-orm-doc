@@ -67,7 +67,7 @@ Create a rule with `gen.NewTypeMapping[T](columnType string)`. The generator use
 
 The type argument `T` specifies the Go [field type](../field_type/). Where the field requires a pointer, you can specify the element type and the generator will add the pointer.
 
-Write `columnType` as `data_type` or `data_type(parameter_list)`. Separate parameters with a comma or a space. The wildcard `%` matches any value for one parameter. In the second position, `_` matches a positive integer, such as a numeric scale greater than zero.
+Write `columnType` as `<data_type>` or `<data_type>(<parameter_list>)`. Separate parameters with a comma or a space. The wildcard `%` matches any value for one parameter. In the second position, `_` matches a positive integer, such as a numeric scale greater than zero.
 
 *Example*
 

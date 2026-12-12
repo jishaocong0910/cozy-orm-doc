@@ -15,17 +15,17 @@ weight: 2
 | Logger              | `orm.Logger`              | 日志记录器，用于打印 SQL 等日志，详见[日志记录器](../../log/logger)。                                                                                                                                                                                                          |
 | SqlLogLevel         | `orm.LogLevel`            | SQL 日志级别。通过枚举 `orm.LogLevel_` 选择。                                                                                                                                                                                                                                  |
 | TabNameMapper       | `*orm.NameMapper`         | 默认的**实体名->表名**映射规则，默认为转小写下划线，见[名称映射](#名称映射)。                                                                                                                                                                                                  |
-| ColNameMapper       | `*orm.NameMapper`         | 默认的**实体字段名->数据库列名**映射规则，默认为转小写下划线，见[名称映射](#名称映射)。                                                                                                                                                                                          |
+| ColNameMapper       | `*orm.NameMapper`         | 默认的**实体字段名->数据库列名**映射规则，默认为转小写下划线，见[名称映射](#名称映射)。                                                                                                                                                                                        |
 | DBType              | `orm.DBType`              | 数据库类型。指定后将自动适配 `ParamPrefix`、&#8203;`GetGeneratedKeyMode`、&#8203;`PageMode` 和 `IdentifierDelimiter` 参数。通过枚举 `orm.DBType_` 选择，当前支持 MySQL、PostgreSQL、Oracle、SQL Server、SQLite。对于 Oracle，会同时设置 `TabNameMapper` 默认值为转大写下划线。 |
 | ParamPrefix         | `string`                  | 参数占位符前缀。若为空字符串则参数占位符号为 `?`，否则为前缀拼接从 `1` 开始的递增数字。例如，若前缀为 `:`，则参数占位符为 `:1`、`:2`、`:3`……；若前缀为 `$`，则为 `$1`、`$2`、`$3`……。                                                                                          |
 | GetGeneratedKeyMode | `orm.GetGeneratedKeyMode` | 获取生成 Key 模式。通过枚举 `orm.GetGeneratedKeyMode_` 选择，见[获取生成 Key](../../execute/get_generated_key)。                                                                                                                                                               |
-| PageMode            | `orm.PageMode`            | 分页模式。通过枚举 `orm.PageMode_` 选择（见[分页模式](#分页模式)）。                                                                                                                                                                                                           |
+| PageMode            | `orm.PageMode`            | 分页模式。通过枚举 `orm.PageMode_` 选择，见[分页模式](#分页模式)。                                                                                                                                                                                                             |
 | IdentifierDelimiter | `orm.IdentifierDelimiter` | 标识符界定符。通过枚举 `orm.IdentifierDelimiter_` 选择，见[标识符界定符](#标识符界定符)。                                                                                                                                                                                      |
 | ColumnPolicyConfigs | `orm.ColumnPolicyConfigs` | 字段策略配置，详见[字段策略](../column_policy)。                                                                                                                                                                                                                               |
 
 ## 枚举
 
-CozyORM 中，以下划线结尾的全局变量是枚举类型，通过 `enum.value` 选择枚举值，例如 `orm.DBType_.MySQL`。
+CozyORM 中，以下划线结尾的全局变量是枚举类型，通过 `orm.<enum>.<value>` 选择枚举值，例如 `orm.DBType_.MySQL`。
 
 > [!TIP]
 >
@@ -88,7 +88,7 @@ func main() {
 	db.FindOne[UserInfo](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// 执行SQL:
+	// SQL示意：
 	// SELECT id, user_id, avatar_url FROM tb_user_info WHERE id = 1
 }
 ```

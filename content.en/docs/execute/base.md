@@ -11,7 +11,7 @@ Use the basic executors to run SQL you write yourself. `Query` handles statement
 
 ### Query
 
-Call `db.Query[E](ctx)` to execute a `SELECT` or another statement that returns rows. The type argument `E` must be a struct that CozyORM can map, such as an entity or a tuple. The executor calls `sql.Stmt.QueryContext`.
+Call `db.Query[E](ctx)` to execute a `SELECT` or another statement that returns rows. The type argument `E` must be a struct that CozyORM can map, such as an entity or a [tuple](../../entity/tuple/). The executor calls `sql.Stmt.QueryContext`.
 
 | Method | Behavior |
 | --- | --- |
@@ -51,7 +51,7 @@ Use `orm.SQLBuilder` to assemble SQL and bind arguments as you go. Its methods c
 
 ### Text
 
-`Text` appends a SQL fragment exactly as written. In this example, the update includes only the fields that have values.
+`Text` appends a SQL fragment exactly as written. This PostgreSQL example updates only fields whose values are non-`nil`.
 
 *Example*
 
@@ -65,6 +65,11 @@ type User struct {
 
 func main() {
 	// ...
+
+	db := orm.Config{
+		RawDB:  rawDB,
+		DBType: orm.DBType_.PostgreSQL,
+	}.Build()
 
 	user := &User{
 		Id:    new(int64(1)),
@@ -93,7 +98,7 @@ func main() {
 		}
 		b.Text(" WHERE id = $" + strconv.Itoa(i)).Args(user.Id)
 	}).Do()
-	// Generated SQL
+	// Example SQL
 	// UPDATE "user" SET name = $1, email = $2 WHERE id = $3
 	//
 	// Arguments
@@ -103,7 +108,7 @@ func main() {
 
 ### Quote
 
-`Quote` appends an identifier using the database handle's `IdentifierDelimiter` setting. Use it for names such as tables and columns.
+`Quote` appends an identifier using the database handle's `IdentifierDelimiter` setting. This example builds on `Text` by using `Quote` for table and column names.
 
 *Example*
 
@@ -150,7 +155,7 @@ func main() {
 		}
 		b.Text(" WHERE ").Quote("id").Text(" = $" + strconv.Itoa(i)).Args(user.Id)
 	}).Do()
-	// Generated SQL
+	// Example SQL
 	// UPDATE "user" SET "name" = $1, "email" = $2 WHERE "id" = $3
 	//
 	// Arguments
@@ -160,7 +165,7 @@ func main() {
 
 ### Arg
 
-`Arg` appends a parameter placeholder and binds its value in the same call. The handle's `ParamPrefix` setting determines the placeholder syntax.
+`Arg` appends a parameter placeholder and binds its value in the same call. The handle's `ParamPrefix` setting determines the placeholder syntax. This example builds on `Quote` by replacing manually written placeholders and `Args` calls with `Arg`.
 
 *Example*
 
@@ -203,7 +208,7 @@ func main() {
 		}
 		b.Text(" WHERE ").Quote("id").Text(" = ").Arg(user.Id)
 	}).Do()
-	// Generated SQL
+	// Example SQL
 	// UPDATE "user" SET "name" = $1, "email" = $2 WHERE "id" = $3
 	//
 	// Arguments
@@ -259,7 +264,7 @@ func main() {
 			b.Arg(item)
 		})
 	}).Do()
-	// Generated SQL
+	// Example SQL
 	// SELECT id, name, email FROM "user" WHERE id IN($1, $2, $3)
 	//
 	// Arguments
@@ -276,11 +281,11 @@ Pass a value that implements `orm.SQLWriter`. Its `WriteSQL(*orm.SQLBuilder)` me
 *Example*
 
 ```go
-type ColumnWriter struct {
+type ColumnsWriter struct {
 	Columns []string
 }
 
-func (c ColumnWriter) WriteSQL(b *orm.SQLBuilder) {
+func (c ColumnsWriter) WriteSQL(b *orm.SQLBuilder) {
 	b.ForEach(b.Sep(", "), c.Columns, func(_ int, item string) {
 		b.Text(item)
 	})
@@ -289,19 +294,19 @@ func (c ColumnWriter) WriteSQL(b *orm.SQLBuilder) {
 func main() {
 	// ...
 
-	columns := ColumnWriter{Columns: []string{"id", "name", "email"}}
+	columns := ColumnsWriter{Columns: []string{"id", "name", "email"}}
 
 	db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("SELECT ").Accept(columns).Text(" FROM user WHERE id = 1")
 	}).Do()
-	// Generated SQL
+	// Example SQL
 	// SELECT id, name, email FROM user WHERE id = 1
 }
 ```
 
 ### Cancel
 
-Call `Cancel` to skip execution and return a nil error. Return from the builder callback immediately afterward.
+Call `Cancel` to skip execution and return a `nil` error. Return from the builder callback immediately afterward.
 
 *Example*
 

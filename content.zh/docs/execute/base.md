@@ -11,11 +11,11 @@ weight: 3
 
 ### Query
 
-`Query` 执行器使用 `orm.DB.Query[E]` 创建，其中泛型 `E` 必须是结构体，用于执行 SELECT 语句，底层使用方法 `sql.Stmt.QueryContext` 执行。
+`Query` 执行器使用 `orm.DB.Query[E]` 创建，其中泛型 `E` 必须是结构体，支持[预定义实体](../../entity/tuple)，用于执行 SELECT 语句，底层使用方法 `sql.Stmt.QueryContext` 执行。
 
 | 方法                                                   | 描述                                                    |
 |--------------------------------------------------------|---------------------------------------------------------|
-| {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | 构建 SQL 处理函数，详见 [SQL 构建器](#sql-构建器)       |
+| {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | 构建 SQL 的回调，详见 [SQL 构建器](#sql-构建器)         |
 | `Map(...*E)`                                           | 见[获取生成 Key](../get_generated_key#使用基础执行器)。 |
 | `Do() ([]*E, error)`                                   | 执行 SQL 并返回实体。                                   |
 
@@ -33,7 +33,7 @@ users, _ := db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 
 | 方法                                                   | 描述                                                    |
 |--------------------------------------------------------|---------------------------------------------------------|
-| {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | 构建 SQL 处理函数，详见 [SQL 构建器](#sql-构建器)       |
+| {{<code>}}BuildSql(func(b *orm.SQLBuilder)){{</code>}} | 构建 SQL 的回调，详见 [SQL 构建器](#sql-构建器)         |
 | `MapIdentity[E]( ...*E)`                               | 见[获取生成 Key](../get_generated_key#使用基础执行器)。 |
 | `Do() (int64, error)`                                  | 执行 SQL 并返回影响行数。                               |
 
@@ -51,7 +51,7 @@ affected, _ := db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
 
 ### Text
 
-按原样追加 SQL 片段。下面的示例只更新值不为 `nil` 的字段。
+按原样追加 SQL 片段。下面以 PostgreSQL 为例，只更新值不为 `nil` 的字段。
 
 *Example*
 
@@ -66,6 +66,11 @@ type User struct {
 func main() {
 	// ...
 
+	db := orm.Config{
+		RawDB:  rawDB,
+		DBType: orm.DBType_.PostgreSQL,
+	}.Build()
+
 	user := &User{
 		Id:    new(int64(1)),
 		Name:  new("Alex"),
@@ -75,7 +80,7 @@ func main() {
 	db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
 		i := 1
 		sep := " "
-		b.Text("Update user SET")
+		b.Text(`UPDATE "user" SET`)
 		if user.Name != nil {
 			b.Text(sep).Text("name = $"+strconv.Itoa(i)).Args(user.Name)
 			i++
@@ -93,8 +98,8 @@ func main() {
 		}
 		b.Text(" WHERE id = $"+strconv.Itoa(i)).Args(user.Id)
 	}).Do()
-	// 执行SQL：
-	// Update user SET name = $1, email = $2 WHERE id = $3
+	// SQL示意：
+	// UPDATE "user" SET name = $1, email = $2 WHERE id = $3
 	//
 	// 参数：
 	// $1="Alex" $2="alex@example.com" $3=1
@@ -103,7 +108,7 @@ func main() {
 
 ### Quote
 
-用于追加表名、列名等标识符，并按 `orm.Config.IdentifierDelimiter` 的配置为它们添加界定符。
+用于追加表名、列名等标识符，并按 `orm.Config.IdentifierDelimiter` 的配置为它们添加界定符。下面沿用 `Text` 的示例，改用 `Quote` 处理表名和列名。
 
 *Example*
 
@@ -120,7 +125,7 @@ func main() {
 	
 	db := orm.Config{
 		RawDB:  rawDB,
-		DBType: orm.DBType_.PostgreSQL,
+		DBType: orm.DBType_.PostgreSQL, // 自动配置IdentifierDelimiter参数
 	}.Build()
 
 	user := &User{
@@ -150,7 +155,7 @@ func main() {
 		}
 		b.Text(" WHERE ").Quote("id").Text(" = $" + strconv.Itoa(i)).Args(user.Id)
 	}).Do()
-	// 执行SQL：
+	// SQL示意：
 	// Update "user" SET "name" = $1, "email" = $2 WHERE "id" = $3
 	//
 	// 参数：
@@ -160,7 +165,7 @@ func main() {
 
 ### Arg
 
-添加参数占位符并绑定参数值。占位符的格式由 `orm.Config.ParamPrefix` 决定。
+添加参数占位符并绑定参数值。占位符的格式由 `orm.Config.ParamPrefix` 决定。下面沿用 `Quote` 的示例，用 `Arg` 代替手写占位符和调用 `Args`。
 
 *Example*
 
@@ -177,7 +182,7 @@ func main() {
 	
 	db := orm.Config{
 		RawDB:  rawDB,
-		DBType: orm.DBType_.PostgreSQL, // 自动配置参数占位符
+		DBType: orm.DBType_.PostgreSQL, // 自动配置ParamPrefix参数
 	}.Build()
 
 	user := &User{
@@ -203,7 +208,7 @@ func main() {
 		}
 		b.Text(" WHERE ").Quote("id").Text(" = ").Arg(user.Id)
 	}).Do()
-	// 执行SQL：
+	// SQL示意：
 	// Update "user" SET "name" = $1, "email" = $2 WHERE "id" = $3
 	//
 	// 参数：
@@ -219,7 +224,7 @@ func main() {
 
 ```go
 db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
-	b.Text("SELECT * FROM user WHERE id = $1 AND status = $2")
+	b.Text(`SELECT * FROM "user" WHERE id = $1 AND status = $2`)
 	b.Args(1, 2)
 }).Do()
 ```
@@ -228,7 +233,7 @@ db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 
 为切片中的每个元素拼接一个 SQL 片段，可以指定元素之间的分隔符以及整段的前后缀。
 
-方法参数：`(sep separate, items []T, handler func(i int, item T))`。其中 `handler` 的参数 `i` 为当前元素的索引，`item` 为当前元素。`sep` 通过 SQL 构建器的以下方法指定：
+方法参数为 `(sep separate, items []T, handler func(i int, item T))`。遍历 `items`，对每个元素调用一次 `handler` 回调。回调的参数 `i` 为当前元素的索引，`item` 为当前元素。`sep` 通过 SQL 构建器的以下方法指定：
 
 | 方法 | 描述 |
 | --- | --- |
@@ -251,7 +256,7 @@ func main() {
 		b.ForEach(b.Sep(", "), columns, func(_ int, item string) {
 			b.Text(item)
 		})
-		b.Text(" FROM user WHERE id IN")
+		b.Text(` FROM "user" WHERE id IN`)
 		b.ForEach(b.SepWrap("(", ", ", ")"), ids, func(_ int, item int64) {
 			b.Arg(item)
 		})
@@ -259,8 +264,8 @@ func main() {
 			b.Arg(item)
 		})
 	}).Do()
-	// 执行SQL：
-	// SELECT id, name, email FROM user WHERE id IN($1, $2, $3)
+	// SQL示意：
+	// SELECT id, name, email FROM "user" WHERE id IN($1, $2, $3)
 	//
 	// 参数：
 	// $1=101 $2=102 $3=103
@@ -276,11 +281,11 @@ func main() {
 *Example*
 
 ```go
-type ColumnWriter struct {
+type ColumnsWriter struct {
 	Columns []string
 }
 
-func (c ColumnWriter) WriteSQL(b *orm.SQLBuilder) {
+func (c ColumnsWriter) WriteSQL(b *orm.SQLBuilder) {
 	b.ForEach(b.Sep(", "), c.Columns, func(_ int, item string) {
 		b.Text(item)
 	})
@@ -289,12 +294,12 @@ func (c ColumnWriter) WriteSQL(b *orm.SQLBuilder) {
 func main() {
 	// ...
 
-	columns := ColumnWriter{Columns: []string{"id", "name", "email"}}
+	columns := ColumnsWriter{Columns: []string{"id", "name", "email"}}
 
 	db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("SELECT ").Accept(columns).Text(" FROM user WHERE id = 1")
 	}).Do()
-	// 执行SQL：
+	// SQL示意：
 	// SELECT id, name, email FROM user WHERE id = 1
 }
 ```

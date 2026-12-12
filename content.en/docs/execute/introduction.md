@@ -5,7 +5,7 @@ weight: 1
 
 # Executor
 
-To run a database operation, create an executor by calling a method on your `orm.DB` handle.
+Create an executor by calling a method on your `orm.DB` handle. Chain methods to set options, then call `Do` to run the operation.
 
 The **basic executors** run SQL you supply. The **advanced executors** generate SQL for common operations from the entity type and the options you specify.
 

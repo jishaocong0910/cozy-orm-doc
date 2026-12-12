@@ -1,9 +1,9 @@
 ---
-title: 创建DB连接
+title: 创建
 weight: 1
 ---
 
-# 创建DB连接
+# 创建
 
 `orm.DB` 用于连接数据库并提供查询、写入和事务管理等方法。创建 `orm.DB` 时，将已有的 `*sql.DB` 赋给 `orm.Config.RawDB`，再调用 `Build`。
 

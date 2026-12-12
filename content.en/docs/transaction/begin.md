@@ -5,7 +5,7 @@ weight: 1
 
 # Beginning a Transaction
 
-Call `db.Tx(ctx).Do(...)` to run a function in a transaction. If `ctx` is `nil`, CozyORM uses `context.Background()`.
+Call `db.Tx(ctx).Do(...)` with a callback containing the database operations you want to run in the same transaction. If `ctx` is `nil`, CozyORM uses `context.Background()`.
 
 | Method | Behavior |
 | --- | --- |

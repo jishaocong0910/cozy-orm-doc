@@ -31,7 +31,7 @@ Conflict handling can also affect `InsertReturning`. For example, if an insert s
 
 In `Oracle` mode, a single insert operation can get keys for at most 1,000 rows.
 
-To avoid relying on key retrieval, consider generating IDs in your application before inserting the rows.
+*These limitations mostly come from database behavior and are hard for an ORM to work around cleanly. Consider generating IDs in your application before inserting rows.*
 
 ## Using the Basic Executors
 

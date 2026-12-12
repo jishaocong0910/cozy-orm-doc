@@ -50,24 +50,24 @@ func main() {
 |------------------|------------------------------------------|---------------------------------------------------------------------------------------------------|
 | DB               | `*sql.DB`                                | 数据库连接池，必填。                                                                              |
 | DBType           | `orm.DBType`                             | 数据库类型。通过枚举 `orm.DBType_` 选择，当前支持 MySQL、PostgreSQL、Oracle、SQL Server、SQLite。 |
-| FilePath         | `string`                                 | 输出文件路径。它是 `os.Getwd()` 的相对路径，为空时使用默认值 `entity`。                           |
+| FilePath         | `string`                                 | 文件输出路径。它是 `os.Getwd()` 的相对路径，为空时使用默认值 `entity`。                           |
 | CoverFile        | `bool`                                   | 是否覆盖已有文件。                                                                                |
 | OmitNameTag      | `bool`                                   | 不添加 `table` 和 `column` [标签](../../entity/tag)。                                             |
 | Tables           | `[]string`                               | 需要生成的表。                                                                                    |
-| IgnoreColumns    | {{<code>}}map[string][]string{{</code>}} | 指定要忽略的数据库列。这些列不会生成对应的实体字段。键为表名，值为列名列表。                          |
+| IgnoreColumns    | {{<code>}}map[string][]string{{</code>}} | 指定要忽略的数据库列。这些列不会生成对应的实体字段。键为表名，值为列名列表。                      |
 | EntityNamePrefix | `string`                                 | 实体名称前缀。                                                                                    |
 | EntityNameSubfix | `string`                                 | 实体名称后缀。                                                                                    |
 | TypeMappings     | `gen.TypeMappings`                       | 自定义类型映射规则。                                                                              |
 
 ## 自定义类型
 
-默认情况下，生成的实体字段是 Go 内置类型。在 Go 内置类型不满足业务的场景下，可以在生成实体后手动修改，也可以配置生成器的 `TypeMappings` 参数，将指定的数据库类型映射到自定义类型。
+默认情况下，生成的实体字段是 [Go 内置类型](../field_type#go内置类型)。在 Go 内置类型不满足业务的场景下，可以在生成实体后手动修改，也可以配置生成器的 `TypeMappings` 参数，将指定的数据库类型映射到自定义类型。
 
 通过 `gen.NewTypeMapping[T](columnType string)` 创建类型映射规则，生成器将按照顺序匹配。
 
 泛型 `T` 为实体字段类型，必须满足[字段类型](../field_type)要求；为了方便，允许将指针类型写成对应的值类型。
 
-`columnType` 参数为数据库列类型，格式为 `data_type` 或 `data_type(parameter_list)`，参数间分隔符为 `,` 或空格，通配符 `%` 表示单个任意值，`_` 表示非 0。
+`columnType` 参数为数据库列类型，格式为 `<data_type>` 或 `<data_type>(<parameter_list>)`，参数间分隔符为 `,` 或空格，通配符 `%` 表示单个任意值，`_` 表示非 0。
 
 *Example*
 

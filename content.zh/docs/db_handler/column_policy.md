@@ -7,13 +7,13 @@ weight: 3
 
 字段策略作用于高级执行器，用于配置数据库列在操作事件中的处理规则。
 
-通过 `orm.NewColumnPolicyConfig(column string)` 创建字段策略配置。使用 `ForTable` 方法指定配置适用的表；未指定时，该配置作为所有表的默认配置。使用 `IgnoreTable` 方法可排除指定的表。
+通过 `orm.NewColumnPolicyConfig(column string)` 创建字段策略配置，再链式调用方法指定参数。`ForTable` 方法指定配置适用的表；未指定时，该配置作为所有表的默认配置。`IgnoreTable` 方法可排除指定的表。
 
 同一列在同一事件下只会使用一个策略配置，匹配到多个时，优先使用指定了 `ForTable` 的配置，仍有多个匹配时，使用最后添加的配置。
 
 ## 事件处理
 
-字段策略可配置插入、更新和软删除事件，对应方法 `OnInsert`、`OnUpdate`、`OnDeleteSoftly`。事件提供了如下处理方法：
+字段策略可配置插入、更新和软删除事件，对应方法 `OnInsert`、`OnUpdate`和`OnDeleteSoftly`。事件提供了如下处理方法：
 
 {{<html>}}
 <table>
@@ -24,13 +24,13 @@ weight: 3
     </thead>
     <tbody> 
         <tr>
-            <td rowspan="3">OnInsert/OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>在插入或更新记录时为列生成值。<code>force</code> 指定是否强制使用生成的值，若为 <code>false</code> 则仅在插入/更新的值为 <code>nil</code> 时使用。<code>batchReuse</code> 指定是否在批量插入/更新（高级执行器 <code>Insert</code>/<code>UpdateBatch</code>）时只生成一次并复用，若为 <code>false</code> 则每行都生成一次。<code>value</code> 是生成列值的函数。</td>
+            <td rowspan="3">OnInsert/OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>在插入/更新记录时为列生成值。<br/><code>force</code> 指定是否强制使用生成的值，若为 <code>false</code> 则仅在插入/更新的值为 <code>nil</code> 时生成并使用。<br/><code>batchReuse</code> 指定是否在批量插入/更新（高级执行器 <code>Insert</code>/<code>UpdateBatch</code>）时只生成一次并复用，若为 <code>false</code> 则每行都生成一次。<br/><code>value</code> 是生成列值的函数。</td>
         </tr>
         <tr>
             <td><code>Text(force bool, batchReuse bool, text func(ctx context.Context) string)</code></td><td>与 <code>Value</code> 功能相同，区别是生成的值会作为纯文本拼接到 SQL。</td>
         </tr>
         <tr>
-            <td><code>Never()</code></td><td>插入或更新记录时跳过该列。</td>
+            <td><code>Never()</code></td><td>插入/更新记录时跳过该列。</td>
         </tr>
         <tr>
             <td rowspan="2">OnDeleteSoftly</td><td><code>AssignedPkMode[T](normalValue&nbsp;T)</code></td><td rowspan="2">指定软删除模式，见<a href="#软删除模式">软删除模式</a>。</td>
@@ -61,10 +61,10 @@ db := orm.Config{
 			return fmt.Sprintf("user_%09d", rand.Intn(1000000000))
 		}),
 
-		// 向 user 表插入记录时，region 列的值从 ctx 获取。
-		orm.NewColumnPolicyConfig("region").ForTable("user").
+		// 向 user 表插入记录时，device_id 列的值从 ctx 获取。
+		orm.NewColumnPolicyConfig("device_id").ForTable("user").
 			OnInsert().Value(true, true, func(ctx context.Context) any {
-			if region, ok := ctx.Value("region").(string); ok {
+			if region, ok := ctx.Value("DEVICE_ID").(string); ok {
 				return region
 			}
 			return nil
@@ -141,13 +141,13 @@ func main() {
 	db.FindOne[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// 执行SQL:
+	// SQL示意：
 	// SELECT id, name, deleted FROM user WHERE id = 1 AND deleted = 0
 
 	db.DeleteSoftly[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// 执行SQL:
+	// SQL示意：
 	// UPDATE user SET deleted = id WHERE id = 1 AND deleted = 0
 }
 ```
@@ -201,13 +201,13 @@ func main() {
 	db.FindOne[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// 执行SQL:
+	// SQL示意：
 	// SELECT id, name, deleted FROM user WHERE id = 1 AND deleted = 0
 
 	db.DeleteSoftly[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// 执行SQL:
+	// SQL示意：
 	// UPDATE user SET deleted = null WHERE id = 1 AND deleted = 0
 }
 ```

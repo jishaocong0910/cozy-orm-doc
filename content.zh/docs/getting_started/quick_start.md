@@ -5,6 +5,8 @@ weight: 1
 
 # 快速开始
 
+示例为MySQL数据库的CRUD，须使用 Go 1.27 以上版本。
+
 ## 安装
 
 ```shell
@@ -12,7 +14,22 @@ go get github.com/jishaocong0910/cozy-orm
 go get github.com/go-sql-driver/mysql
 ```
 
-## 基础执行器
+## 初始化SQL脚本
+```mysql
+CREATE TABLE `user` (
+	`id` bigint PRIMARY KEY AUTO_INCREMENT,
+	`name` varchar(20),
+	`email` varchar(20),
+	`phone` varchar(20),
+	`avatar_url` varchar(1000),
+	`address` varchar(255),
+	`status` tinyint,
+	`level` tinyint,
+	`create_at` datetime(3) DEFAULT CURRENT_TIMESTAMP(3)
+);
+```
+
+## 使用基础执行器
 
 ```go
 package main
@@ -26,22 +43,6 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	orm "github.com/jishaocong0910/cozy-orm"
 )
-
-/*
--- MySQL init script
-
-CREATE TABLE `user` (
-	`id` bigint PRIMARY KEY AUTO_INCREMENT,
-	`name` varchar(20),
-	`email` varchar(20),
-	`phone` varchar(20),
-	`avatar_url` varchar(1000),
-	`address` varchar(255),
-	`status` tinyint,
-	`level` tinyint,
-	`create_at` datetime(3) DEFAULT CURRENT_TIMESTAMP(3)
-);
-*/
 
 type User struct {
 	Id        *int64 `orm:"pk;auto"`
@@ -79,46 +80,34 @@ func main() {
 		Level:     new(int8(0)),
 		CreateAt:  new(time.Now()),
 	}
-	affected, err := db.Mutation(nil).MapIdentity[User](u).BuildSql(func(b *orm.SQLBuilder) {
+	affected, _ := db.Mutation(nil).Must().MapIdentity[User](u).BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("INSERT INTO user(name, email, phone, avatar_url, address, status, level, create_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?)")
 		b.Args(u.Name, u.Email, u.Phone, u.AvatarUrl, u.Address, u.Status, u.Level, u.CreateAt)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	fmt.Printf("affected: %d, id: %d\n", affected, *u.Id) // auto increment key
 
 	// query
-	u2, err := db.Query[User](nil).BuildSql(func(b *orm.SQLBuilder) {
+	u2, _ := db.Query[User](nil).Must().BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("SELECT * FROM user WHERE id = ?").Args(u.Id)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	j, _ := json.Marshal(u2)
 	fmt.Println(string(j))
 
 	// update
-	affected, err = db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
+	affected, _ = db.Mutation(nil).Must().BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("UPDATE user SET status = ?, level = ? WHERE id = ?").Args(2, 1, u.Id)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	fmt.Println("affected:", affected)
 
 	// delete
-	affected, err = db.Mutation(nil).BuildSql(func(b *orm.SQLBuilder) {
+	affected, _ = db.Mutation(nil).Must().BuildSql(func(b *orm.SQLBuilder) {
 		b.Text("DELETE FROM user WHERE id = ?").Args(u.Id)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	fmt.Println("affected:", affected)
 }
 ```
 
-## 高级执行器
+## 使用高级执行器
 
 ```go
 package main
@@ -132,22 +121,6 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	orm "github.com/jishaocong0910/cozy-orm"
 )
-
-/*
--- MySQL init script
-
-CREATE TABLE `user` (
-	`id` bigint PRIMARY KEY AUTO_INCREMENT,
-	`name` varchar(20),
-	`email` varchar(20),
-	`phone` varchar(20),
-	`avatar_url` varchar(1000),
-	`address` varchar(255),
-	`status` tinyint,
-	`level` tinyint,
-	`create_at` datetime(3) DEFAULT CURRENT_TIMESTAMP(3)
-);
-*/
 
 type User struct {
 	Id        *int64 `orm:"pk;auto"`
@@ -185,19 +158,13 @@ func main() {
 		Level:     new(int8(0)),
 		CreateAt:  new(time.Now()),
 	}
-	affected, err := db.Insert[User](nil).Entities(u).Do()
-	if err != nil {
-		panic(err)
-	}
+	affected, _ := db.Insert[User](nil).Must().Entities(u).Do()
 	fmt.Printf("affected: %d, id: %d\n", affected, *u.Id) // auto increment key
 
 	// query
-	u2, err := db.FindOne[User](nil).Cond(func(c *orm.Cond) {
+	u2, _ := db.FindOne[User](nil).Must().Cond(func(c *orm.Cond) {
 		c.Eq("id", u.Id)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	j, _ := json.Marshal(u2)
 	fmt.Println(string(j))
 
@@ -207,19 +174,13 @@ func main() {
 		Status: new(int8(2)),
 		Level:  new(int8(1)),
 	}
-	affected, err = db.Update[User](nil).Entity(u3).Do()
-	if err != nil {
-		panic(err)
-	}
+	affected, _ = db.Update[User](nil).Must().Entity(u3).Do()
 	fmt.Println("affected:", affected)
 
 	// delete
-	affected, err = db.Delete[User](nil).Cond(func(c *orm.Cond) {
+	affected, _ = db.Delete[User](nil).Must().Cond(func(c *orm.Cond) {
 		c.Eq("id", u.Id)
 	}).Do()
-	if err != nil {
-		panic(err)
-	}
 	fmt.Println("affected:", affected)
 }
 ```

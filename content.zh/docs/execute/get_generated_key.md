@@ -31,13 +31,13 @@ weight: 5
 
 `Oracle` 模式单次插入最多支持 1000 行。
 
-建议使用自定义 ID 生成器，在插入前生成 ID。
+*这些限制主要来自数据库机制，ORM 框架很难优雅地消除。建议使用自定义 ID 生成器，在插入前生成 ID。*
 
 ## 使用基础执行器
 
 基础执行器 `Query` 和 `Mutation` 也可以在插入记录时获取生成 Key，并将其回填到实体中。
 
-`Mutation` 支持 `FirstInsertId` 和 `LastInsertId` 模式。使用 `Mutation` 执行器插入记录时，可通过 `MapIdentity` 指定回填的实体。
+`Mutation` 支持 `FirstInsertId` 和 `LastInsertId` 模式，可通过 `MapIdentity` 指定回填的实体。
 
 *Example*
 

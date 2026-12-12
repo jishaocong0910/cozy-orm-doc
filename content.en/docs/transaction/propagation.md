@@ -45,15 +45,6 @@ func DeductInventory(ctx context.Context, order *Order) error {
 		}).Cond(func(c *orm.Cond) {
 			c.Eq("id", inventory.Id)
 		}).Do()
-
-		db.Insert[InventoryLog](ctx).Must().Entities(&InventoryLog{
-			InventoryId: inventory.Id,
-			OrderId:     order.Id,
-			Stock:       order.Quantity,
-			StockBefore: inventory.Stock,
-			StockAfter:  new(remainingStock),
-			Operation:   new("deduct"),
-		}).Do()
 		return nil
 	})
 }

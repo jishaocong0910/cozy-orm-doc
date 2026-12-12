@@ -7,7 +7,7 @@ weight: 3
 
 Column policies let advanced executors apply the same rule whenever they insert, update, or soft-delete a row. For example, a policy can set a creation timestamp on insert and prevent later updates to that column.
 
-Create a policy with `orm.NewColumnPolicyConfig(column string)`. By default it applies to every table with that column. Use `ForTable` to limit it to specific tables or `IgnoreTable` to exclude tables.
+Create a policy with `orm.NewColumnPolicyConfig(column string)` and chain methods to configure it. By default it applies to every table with that column. Use `ForTable` to limit it to specific tables or `IgnoreTable` to exclude tables.
 
 Only one policy applies to a given column and event. A table-specific policy takes precedence over a default policy. If several policies have the same precedence, the last one added wins.
 
@@ -24,7 +24,7 @@ Use `OnInsert`, `OnUpdate`, or `OnDeleteSoftly` to choose the event, then config
     </thead>
     <tbody>
         <tr>
-            <td rowspan="3">OnInsert / OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>Calls <code>value</code> to supply a column value. Set <code>force</code> to override an explicit value. Otherwise, the callback supplies a default when the entity field is <code>nil</code>. For <code>Insert</code> and <code>UpdateBatch</code>, set <code>batchReuse</code> to generate the value once per batch. With reuse disabled, the callback runs for each row that needs a value.</td>
+            <td rowspan="3">OnInsert / OnUpdate</td><td style="width: 21em;"><code>Value(force bool, batchReuse bool, value func(ctx context.Context) any)</code></td><td>Generates a column value on insert or update.<br/>Set <code>force</code> to override an explicit value. Otherwise, the callback runs only when the entity field is <code>nil</code>.<br/>For <code>Insert</code> and <code>UpdateBatch</code>, set <code>batchReuse</code> to generate the value once per batch. With reuse disabled, the callback runs for each row that needs a value.<br/><code>value</code> is the callback that generates the value.</td>
         </tr>
         <tr>
             <td><code>Text(force bool, batchReuse bool, text func(ctx context.Context) string)</code></td><td>Uses the same rules as <code>Value</code>, but inserts the callback's result directly into the statement as a SQL expression.</td>
@@ -61,11 +61,11 @@ db := orm.Config{
 			return fmt.Sprintf("user_%09d", rand.Intn(1000000000))
 		}),
 
-		// Take the user's region from the context on insert.
-		orm.NewColumnPolicyConfig("region").ForTable("user").
+		// Set the device_id column from the context when inserting a user.
+		orm.NewColumnPolicyConfig("device_id").ForTable("user").
 			OnInsert().Value(true, true, func(ctx context.Context) any {
-			if region, ok := ctx.Value("region").(string); ok {
-				return region
+			if deviceID, ok := ctx.Value("DEVICE_ID").(string); ok {
+				return deviceID
 			}
 			return nil
 		}),
@@ -141,13 +141,13 @@ func main() {
 	db.FindOne[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// Equivalent SQL
+	// Example SQL
 	// SELECT id, name, deleted FROM user WHERE id = 1 AND deleted = 0
 
 	db.DeleteSoftly[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// Equivalent SQL
+	// Example SQL
 	// UPDATE user SET deleted = id WHERE id = 1 AND deleted = 0
 }
 ```
@@ -201,13 +201,13 @@ func main() {
 	db.FindOne[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// Equivalent SQL
+	// Example SQL
 	// SELECT id, name, deleted FROM user WHERE id = 1 AND deleted = 0
 
 	db.DeleteSoftly[User](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// Equivalent SQL
+	// Example SQL
 	// UPDATE user SET deleted = NULL WHERE id = 1 AND deleted = 0
 }
 ```

@@ -88,7 +88,7 @@ func main() {
 	db.FindOne[UserInfo](nil).Cond(func(c *orm.Cond) {
 		c.Eq("id", 1)
 	}).Do()
-	// Equivalent SQL
+	// Example SQL
 	// SELECT id, user_id, avatar_url FROM tb_user_info WHERE id = 1
 }
 ```
