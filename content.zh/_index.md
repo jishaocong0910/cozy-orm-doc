@@ -15,11 +15,11 @@
 
 ## 已测试驱动
 
-- github.com/go-sql-driver/mysql
-- github.com/sijms/go-ora/v2
-- github.com/godror/godror
-- github.com/jackc/pgx/v5
-- github.com/lib/pq
-- github.com/microsoft/go-mssqldb
-- modernc.org/sqlite
-- github.com/mattn/go-sqlite3
+- github.com/go-sql-driver/mysql v1.11.0
+- github.com/sijms/go-ora/v2 v2.9.0
+- github.com/godror/godror v0.51.5
+- github.com/jackc/pgx/v5 v5.13.0
+- github.com/lib/pq v1.12.3
+- github.com/microsoft/go-mssqldb v1.12.0
+- modernc.org/sqlite v1.64.0
+- github.com/mattn/go-sqlite3 v1.14.55

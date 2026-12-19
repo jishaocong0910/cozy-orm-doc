@@ -5,23 +5,28 @@ weight: 3
 
 # 事务钩子
 
-事务钩子是在事务实例生命周期的特定节点调用自定义函数的功能。
+事务钩子用于在事务的特定阶段执行回调。
 
 通过 `orm.DB.TxHook(ctx context.Context) (*orm.txHook, bool)` 注册事务钩子，当 `ctx` 存在事务才会注册成功，返回 `*orm.txHook` 和 true，否则返回 `nil` 和 false。
 
 ## 钩子节点
 
-`orm.txHook` 是一个事务钩子实例，提供了以下方法用于绑定对应节点的自定义函数。
+用以下方法为事务的不同阶段设置回调。
 
 ### BeforeCommit
 
 在事务提交前执行。
 
-方法参数：`(handler func(ctx context.Context) error)`。`handler` 函数的返回值 `error` 会被事务实例返回，`handler` 的 `ctx` 参数为事务钩子实例的 `ctx`，即可以在相同事务下执行。
+方法参数为 `(handler func(ctx context.Context) error)`。`handler`为回调函数，其中 `ctx` 就是注册钩子时传给 `TxHook` 的 `ctx`，因此可以在同一事务中执行数据库操作。如果回调返回错误，事务会回滚，开启该事务的 `Do` 默认返回该错误。
 
 *Example*
 
 ```go
+type ImportFileTask struct {
+	FileUrl     *string
+	ContentType *string
+}
+
 // 导入文件的数据
 func ImportFile(ctx context.Context, fileUrl string) error {
 	// 若ctx存在事务，则在事务提交之前插入导入文件任务记录（后续再处理）。
@@ -30,8 +35,8 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 		h.BeforeCommit(func(hookCtx context.Context) error {
 			contentType, _ := ctx.Value("Content-Type").(string)
 			_, err := db.Insert[ImportFileTask](hookCtx).Entities(&ImportFileTask{
-				FileUrl:     fileUrl,
-				ContentType: contentType,
+				FileUrl:     new(fileUrl),
+				ContentType: new(contentType),
 			}).Do()
 			return err
 		})
@@ -47,11 +52,11 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 
 在事务完成后执行。
 
-方法参数：`(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。`handler` 的 `ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
+方法参数为 `(handler func(ctx context.Context, commit bool), copyCtxKeys ...any)`。`handler`为回调函数，`ctx` 参数基于 `context.Background()` 创建，`commit` 参数在事务提交成功时为 true、回滚时为 false。
 
-若 `handler` 发生 panic，会被恢复并打印错误日志，不影响事务结果，也不会作为事务错误返回。
+如果回调发生 panic，会被恢复并打印错误日志，不影响事务结果，也不会作为事务错误返回。
 
-`copyCtxKeys` 用于指定需要从事务钩子的 `ctx` 复制到 `handler` 的 `ctx` 中的 key。
+`copyCtxKeys` 用于指定需要从事务钩子的 `ctx` 复制到回调的 `ctx` 中的 key。
 
 ```go
 // 导入文件的数据
@@ -74,7 +79,7 @@ func ImportFile(ctx context.Context, fileUrl string) error {
 
 ## 限制
 
-事务实例执行钩子前会关闭钩子的注册，因此在钩子中注册钩子将会失败。
+执行钩子前会关闭钩子的注册，因此在钩子中注册钩子将会失败。
 
 *Example*
 
